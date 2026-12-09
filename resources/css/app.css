@@ -1,0 +1,177 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme inline {
+    --font-sans:
+        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+}
+
+/*
+ * Design tokens.
+ * Radius names avoid Tailwind's own --radius-sm/--radius-lg so its rounded-* utilities are unaffected.
+ */
+:root {
+    /* Text */
+    --color-text: #1a1a1a;
+    --color-text-secondary: #555555;
+    --color-text-muted: #666666;
+    --color-text-subtle: #888888;
+
+    /* Surfaces */
+    --color-surface: #ffffff;
+    --color-surface-muted: #fafafa;
+    --color-surface-hover: #f2f2f2;
+    --color-surface-overlay: rgb(255 255 255 / 0.9);
+
+    /* Borders */
+    --color-border: #e5e5e5;
+    --color-border-strong: #d4d4d4;
+    --color-border-swatch: rgb(0 0 0 / 0.2);
+
+    /* Primary (dark) buttons */
+    --color-primary: #1a1a1a;
+    --color-primary-hover: #333333;
+    --color-on-primary: #ffffff;
+
+    /* Accent: the brand colour, used sparingly for highlights (focus, badges, active states, link hovers).
+       Main buttons stay dark (--color-primary). Change these four to re-theme. */
+    --color-accent: #524dd8;
+    --color-accent-hover: #453ebd;
+    --color-accent-soft: #eef1fe; /* tinted background for selected items */
+    --color-on-accent: #ffffff;
+
+    /* Confirmation, e.g. "Added" on the add-to-cart button */
+    --color-success: #15803d;
+
+    /* Form validation errors */
+    --color-danger: #b91c1c;
+
+    /* Shadows */
+    --shadow-card-hover: 0 6px 20px rgb(0 0 0 / 0.08);
+
+    /* Corner radius */
+    --radius-control: 8px; /* buttons, inputs */
+    --radius-card: 12px; /* cards, panels, images */
+    --radius-pill: 999px; /* badges, swatches */
+}
+
+/* Keyboard focus ring for every button, link and input (mouse clicks don't show it). */
+@layer base {
+    :focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+}
+
+/*
+ * Shared UI classes, used by more than one component.
+ * In the components layer, so a component's scoped styles can still adjust them.
+ */
+@layer components {
+    /* Centred page content, below the navbar. */
+    .page {
+        max-width: 1200px;
+        margin: auto;
+        padding: 24px;
+    }
+
+    /* Buttons: add .btn-primary (filled) or .btn-outline. */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: var(--radius-control);
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+    .btn-primary {
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+    .btn-primary:hover {
+        background-color: var(--color-primary-hover);
+    }
+    /* Accent-coloured call to action, e.g. Add to cart and checkout. */
+    .btn-accent {
+        background-color: var(--color-accent);
+        color: var(--color-on-accent);
+    }
+    .btn-accent:hover {
+        background-color: var(--color-accent-hover);
+    }
+    .btn-outline {
+        border: 1px solid var(--color-primary);
+        color: var(--color-primary);
+    }
+    .btn-outline:hover {
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+
+    /* Text inputs and dropdowns. */
+    .field {
+        height: 40px;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-control);
+        outline: none;
+    }
+    .field:focus {
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 3px var(--color-accent-soft);
+    }
+
+    /* Text link that turns the accent colour on hover. */
+    .accent-link:hover {
+        color: var(--color-accent);
+    }
+
+    /* Small uppercase label, e.g. the manufacturer above a product name. */
+    .eyebrow {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--color-accent);
+    }
+
+    /* Size badge in the corner of a product image. */
+    .badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        min-width: 32px;
+        padding: 2px 8px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-surface-overlay);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    /* Colour dot followed by the colour's name. */
+    .colour-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-transform: capitalize;
+    }
+    .swatch {
+        width: 12px;
+        height: 12px;
+        border: 1px solid var(--color-border-swatch);
+        border-radius: var(--radius-pill);
+    }
+
+    @media (max-width: 640px) {
+        .page {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+    }
+}
