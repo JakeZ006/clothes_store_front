@@ -16,8 +16,7 @@ return new class extends Migration
         Schema::create('search_logs', function (Blueprint $table) {
             $table->id();
 
-            // Who searched. user_id stays null until the app has logins.
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            // Which browser searched.
             $table->string('session_id')->index(); // also links searches to orders from the same browser
 
             $table->string('term'); // as typed, trimmed

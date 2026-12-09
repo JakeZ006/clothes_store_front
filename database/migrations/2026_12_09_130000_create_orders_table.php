@@ -19,8 +19,7 @@ return new class extends Migration
             $table->string('reference')->unique(); // e.g. ORD-01JF…, used in the receipt URL
             $table->string('status')->default('placed')->index();
 
-            // Customer. user_id stays null until the app has logins.
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            // Customer.
             $table->string('session_id')->nullable()->index(); // groups orders from the same browser
             $table->string('customer_name');
             $table->string('email')->index();

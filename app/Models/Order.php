@@ -6,7 +6,6 @@ use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -15,7 +14,6 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property string $reference
  * @property string $status
- * @property int|null $user_id
  * @property string|null $session_id
  * @property string $customer_name
  * @property string $email
@@ -40,7 +38,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'status', 'user_id', 'session_id', 'customer_name', 'email', 'phone',
+    'status', 'session_id', 'customer_name', 'email', 'phone',
     'address_line_1', 'address_line_2', 'city', 'county', 'postcode', 'country',
     'currency', 'subtotal', 'shipping', 'discount', 'total', 'item_count', 'line_count',
     'device_type', 'user_agent', 'placed_at',
@@ -108,15 +106,5 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
-    }
-
-    /**
-     * Get the user who placed this order, if they were logged in.
-     *
-     * @return BelongsTo<User, $this>
-     */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
     }
 }

@@ -1,6 +1,8 @@
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { Link, usePage } from "@inertiajs/vue3";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { analytics, checkout } from "@/routes";
+import productRoutes from "@/routes/products";
 
 // Shared by HandleInertiaRequests on every page: { items, count, total }
 const page = usePage();
@@ -20,66 +22,283 @@ const closeAdminOnOutsideClick = (event) => {
         closeAdmin();
     }
 };
-onMounted(() => document.addEventListener('click', closeAdminOnOutsideClick));
-onBeforeUnmount(() => document.removeEventListener('click', closeAdminOnOutsideClick));
+// Light/dark theme. The initial class is set by app.blade.php before paint; this keeps it in sync.
+// Read straight away rather than on mount, so the icon doesn't play its swap animation on page load.
+const isDark = ref(document.documentElement.classList.contains("dark"));
 
+const applyTheme = (dark) => {
+    isDark.value = dark;
+    document.documentElement.classList.toggle("dark", dark);
+    try {
+        localStorage.setItem("theme", dark ? "dark" : "light");
+    } catch {
+        // Storage unavailable (e.g. private mode): the choice lasts for this page only.
+    }
+};
+
+// How long the new theme takes to spread across the page.
+const THEME_REVEAL_MS = 500;
+
+/**
+ * Switch theme, with the new colours spreading out in a circle from the toggle.
+ *
+ * Uses the View Transitions API: the browser snapshots the old page, we switch theme, and the
+ * new page is revealed through a growing circle. Browsers without it, and visitors who ask
+ * for reduced motion, get an instant switch.
+ */
+const toggleTheme = async (event) => {
+    const dark = !isDark.value;
+    const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (!document.startViewTransition || reduceMotion) {
+        applyTheme(dark);
+        return;
+    }
+
+    // The circle starts at the centre of the toggle and grows to reach the farthest corner.
+    const button = event.currentTarget.getBoundingClientRect();
+    const x = button.left + button.width / 2;
+    const y = button.top + button.height / 2;
+    const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+    );
+
+    // Marks this transition as the theme switch, so app.css only replaces the default
+    // cross-fade here and not on any other view transition.
+    const root = document.documentElement;
+    root.dataset.themeTransition = "";
+
+    const transition = document.startViewTransition(async () => {
+        applyTheme(dark);
+        await nextTick();
+    });
+
+    transition.finished.finally(() => delete root.dataset.themeTransition);
+
+    try {
+        await transition.ready;
+    } catch {
+        return; // Skipped by the browser: the theme has still changed, just without the animation.
+    }
+
+    root.animate(
+        {
+            clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${radius}px at ${x}px ${y}px)`,
+            ],
+        },
+        {
+            duration: THEME_REVEAL_MS,
+            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            pseudoElement: "::view-transition-new(root)",
+        },
+    );
+};
+
+onMounted(() => {
+    document.addEventListener("click", closeAdminOnOutsideClick);
+});
+onBeforeUnmount(() =>
+    document.removeEventListener("click", closeAdminOnOutsideClick),
+);
 </script>
 
 <template>
     <header class="navbar">
         <div class="navbar-inner">
-            <Link href="/products" class="home-button" aria-label="Home">
-                <svg class="home-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 10.5 12 3l9 7.5" />
-                    <path d="M5 9.5V21h14V9.5" />
-                    <path d="M10 21v-6h4v6" />
-                </svg>
-                <span class="home-label">Home</span>
-            </Link>
+            <!-- Left-hand column: Home and the theme toggle. -->
+            <div class="nav-start">
+                <Link
+                    :href="productRoutes.index.url()"
+                    class="home-button"
+                    aria-label="Home"
+                >
+                    <svg
+                        class="home-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M3 10.5 12 3l9 7.5" />
+                        <path d="M5 9.5V21h14V9.5" />
+                        <path d="M10 21v-6h4v6" />
+                    </svg>
+                    <span class="home-label">Home</span>
+                </Link>
 
-            <form  class="search" action="/products" method="get" role="search">
-                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <button
+                    type="button"
+                    class="theme-button"
+                    :aria-label="
+                        isDark ? 'Switch to light mode' : 'Switch to dark mode'
+                    "
+                    :aria-pressed="isDark"
+                    :title="isDark ? 'Light mode' : 'Dark mode'"
+                    @click="toggleTheme"
+                >
+                    <!-- The icons swap with a spin; both sit in the same grid cell while they overlap. -->
+                    <Transition name="theme-icon">
+                    <!-- Sun, shown in dark mode -->
+                    <svg
+                        v-if="isDark"
+                        class="home-icon theme-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                    >
+                        <circle class="sun-core" cx="12" cy="12" r="4" />
+                        <path
+                            class="sun-rays"
+                            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                        />
+                    </svg>
+                    <!-- Moon, shown in light mode -->
+                    <svg
+                        v-else
+                        class="home-icon theme-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path
+                            class="moon"
+                            d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"
+                        />
+                    </svg>
+                    </Transition>
+                </button>
+            </div>
+
+            <form
+                class="search"
+                :action="productRoutes.index.url()"
+                method="get"
+                role="search"
+            >
+                <svg
+                    class="search-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                >
                     <circle cx="11" cy="11" r="7" />
                     <path d="m20 20-3.5-3.5" />
                 </svg>
-                <input class="field search-input" type="search" name="search"
-                    placeholder="Search products, brands, materials…" aria-label="Search products" />
-                <button class="btn btn-primary search-button" type="submit">Search</button>
+                <input
+                    class="field search-input"
+                    type="search"
+                    name="search"
+                    placeholder="Search products, brands, materials…"
+                    aria-label="Search products"
+                />
+                <button class="btn btn-primary search-button" type="submit">
+                    Search
+                </button>
             </form>
 
             <div class="nav-actions">
                 <!-- Admin pages, grouped in a click-to-open menu. Hidden unless the visitor's IP is allowed. -->
-                <div v-if="isAdmin" ref="adminMenu" class="admin-menu" @keydown.esc="closeAdmin">
-                    <button type="button" class="nav-link" aria-haspopup="true" aria-controls="admin-popup"
-                        :aria-expanded="adminOpen" aria-label="Admin" @click="adminOpen = !adminOpen">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" />
+                <div
+                    v-if="isAdmin"
+                    ref="adminMenu"
+                    class="admin-menu"
+                    @keydown.esc="closeAdmin"
+                >
+                    <button
+                        type="button"
+                        class="nav-link"
+                        aria-haspopup="true"
+                        aria-controls="admin-popup"
+                        :aria-expanded="adminOpen"
+                        aria-label="Admin"
+                        @click="adminOpen = !adminOpen"
+                    >
+                        <svg
+                            class="nav-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"
+                            />
                         </svg>
                         <span class="nav-label">Admin</span>
-                        <svg class="chevron" :class="{ open: adminOpen }" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            aria-hidden="true">
+                        <svg
+                            class="chevron"
+                            :class="{ open: adminOpen }"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
                             <path d="m6 9 6 6 6-6" />
                         </svg>
                     </button>
 
                     <ul v-show="adminOpen" id="admin-popup" class="admin-popup">
                         <li>
-                            <Link href="/analytics" class="admin-item" @click="closeAdmin">
-                                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+                            <Link
+                                :href="analytics.url()"
+                                class="admin-item"
+                                @click="closeAdmin"
+                            >
+                                <svg
+                                    class="nav-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4 20V10M10 20V4M16 20v-7M22 20H2"
+                                    />
                                 </svg>
                                 Analytics
                             </Link>
                         </li>
                         <li>
-                            <Link href="/products/create" class="admin-item" @click="closeAdmin">
-                                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <Link
+                                :href="productRoutes.create.url()"
+                                class="admin-item"
+                                @click="closeAdmin"
+                            >
+                                <svg
+                                    class="nav-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    aria-hidden="true"
+                                >
                                     <path d="M12 5v14M5 12h14" />
                                 </svg>
                                 Add product
@@ -89,30 +308,60 @@ onBeforeUnmount(() => document.removeEventListener('click', closeAdminOnOutsideC
                 </div>
 
                 <div class="cart-menu">
-                    <Link href="/checkout" class="cart-button">
-                        <svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <Link :href="checkout.url()" class="cart-button">
+                        <svg
+                            class="cart-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
                             <circle cx="9" cy="20" r="1.5" />
                             <circle cx="18" cy="20" r="1.5" />
-                            <path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6.2" />
+                            <path
+                                d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6.2"
+                            />
                         </svg>
-                        <span v-if="cart.count" class="cart-count">{{ cart.count }}</span>
-                        <span class="sr-only">Cart, {{ cart.count }} items</span>
+                        <span v-if="cart.count" class="cart-count">{{
+                            cart.count
+                        }}</span>
+                        <span class="sr-only"
+                            >Cart, {{ cart.count }} items</span
+                        >
                     </Link>
 
                     <div class="cart-popup">
                         <div class="cart-panel">
-                            <p v-if="!cart.count" class="cart-empty">Your cart is empty.</p>
+                            <p v-if="!cart.count" class="cart-empty">
+                                Your cart is empty.
+                            </p>
 
                             <template v-else>
                                 <ul class="cart-lines">
-                                    <li v-for="item in cart.items" :key="item.id" class="cart-line">
-                                        <span class="line-swatch" :style="{ backgroundColor: item.colour }"></span>
+                                    <li
+                                        v-for="item in cart.items"
+                                        :key="item.id"
+                                        class="cart-line"
+                                    >
+                                        <span
+                                            class="line-swatch"
+                                            :style="{
+                                                backgroundColor: item.colour,
+                                            }"
+                                        ></span>
                                         <span class="line-name">
                                             {{ item.name }}
-                                            <span class="line-meta">{{ item.size }} · × {{ item.quantity }}</span>
+                                            <span class="line-meta"
+                                                >{{ item.size }} · ×
+                                                {{ item.quantity }}</span
+                                            >
                                         </span>
-                                        <span class="line-price">£{{ item.line_total }}</span>
+                                        <span class="line-price"
+                                            >£{{ item.line_total }}</span
+                                        >
                                     </li>
                                 </ul>
 
@@ -121,7 +370,11 @@ onBeforeUnmount(() => document.removeEventListener('click', closeAdminOnOutsideC
                                     <span>£{{ cart.total }}</span>
                                 </p>
 
-                                <Link href="/checkout" class="btn btn-accent checkout-button">Go to checkout</Link>
+                                <Link
+                                    :href="checkout.url()"
+                                    class="btn btn-accent checkout-button"
+                                    >Go to checkout</Link
+                                >
                             </template>
                         </div>
                     </div>
@@ -149,8 +402,87 @@ onBeforeUnmount(() => document.removeEventListener('click', closeAdminOnOutsideC
     margin: auto;
     padding: 12px 24px;
 }
-.home-button {
+.nav-start {
     justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.theme-button {
+    /* A one-cell grid, so the outgoing and incoming icons overlap while they swap. */
+    display: inline-grid;
+    padding: 8px;
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    cursor: pointer;
+}
+.theme-button:hover {
+    background-color: var(--color-surface-hover);
+}
+.theme-icon {
+    grid-area: 1 / 1;
+    /* The shapes grow on hover; don't clip the sun's rays at the icon's edges. */
+    overflow: visible;
+}
+/* Icon swap: the old icon spins out one way while the new one spins in, growing from half size. */
+.theme-icon-enter-active,
+.theme-icon-leave-active {
+    transition:
+        transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.3s ease;
+}
+.theme-icon-enter-from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+}
+.theme-icon-leave-to {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
+}
+/*
+ * Hover (and keyboard focus): the icon grows; the sun's rays turn and its centre swells a little more;
+ * the moon rocks back.
+ * These move the shapes inside the icon, not the icon itself, whose transform the swap above uses:
+ * the pointer is still over the button just after a click, and a hover transform on the icon would
+ * cancel the swap.
+ */
+.sun-rays,
+.sun-core,
+.moon {
+    transform-box: view-box;
+    transform-origin: center;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); /* slight overshoot */
+}
+.theme-button:hover .sun-rays,
+.theme-button:focus-visible .sun-rays {
+    transform: rotate(45deg) scale(1.2);
+}
+.theme-button:hover .sun-core,
+.theme-button:focus-visible .sun-core {
+    transform: scale(1.35);
+}
+.theme-button:hover .moon,
+.theme-button:focus-visible .moon {
+    transform: rotate(-20deg) scale(1.2);
+}
+@media (prefers-reduced-motion: reduce) {
+    .theme-icon-enter-active,
+    .theme-icon-leave-active,
+    .sun-rays,
+    .sun-core,
+    .moon {
+        transition: none;
+    }
+    .theme-button:hover .sun-rays,
+    .theme-button:focus-visible .sun-rays,
+    .theme-button:hover .sun-core,
+    .theme-button:focus-visible .sun-core,
+    .theme-button:hover .moon,
+    .theme-button:focus-visible .moon {
+        transform: none;
+    }
+}
+.home-button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -274,7 +606,10 @@ onBeforeUnmount(() => document.removeEventListener('click', closeAdminOnOutsideC
     visibility: hidden;
     opacity: 0;
     transform: translateY(-4px);
-    transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+    transition:
+        opacity 0.15s,
+        transform 0.15s,
+        visibility 0.15s;
 }
 .cart-menu:hover .cart-popup,
 .cart-menu:focus-within .cart-popup {

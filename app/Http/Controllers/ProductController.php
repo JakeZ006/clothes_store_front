@@ -15,7 +15,7 @@ use Inertia\Response;
 class ProductController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * List the products matching the search and filters in the query string, and log the search.
      */
     public function index(Request $request, SearchLogger $searchLogger): Response
     {
@@ -46,7 +46,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for adding a product.
      */
     public function create(): Response
     {
@@ -60,7 +60,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Add a product, then show it.
      *
      * The manufacturer and material can each be an existing one (by id) or a new one (by name).
      */
@@ -89,13 +89,13 @@ class ProductController extends Controller
                 ?? Material::firstOrCreate(['name' => $validated['material_name']])->id,
         ]));
 
-        return to_route('ProductView', $product);
+        return to_route('products.show', $product);
     }
 
     /**
-     * Display the specified resource.
+     * Show one product.
      */
-    public function show(Product $product)
+    public function show(Product $product): Response
     {
         return Inertia::render('ProductView', [
             'product' => $product->load(['manufacturer', 'material']),

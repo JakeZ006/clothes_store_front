@@ -2,6 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppHeader from '@/components/AppHeader.vue';
+import productRoutes from '@/routes/products';
 
 const props = defineProps({
     manufacturers: { type: Array, required: true },
@@ -66,7 +67,7 @@ function submit() {
             data.manufacturer === NEW ? data.manufacturer_name : null,
         material_id: data.material === NEW ? null : data.material || null,
         material_name: data.material === NEW ? data.material_name : null,
-    })).post('/products');
+    })).post(productRoutes.store.url());
 }
 </script>
 
@@ -77,7 +78,9 @@ function submit() {
 
     <main class="page">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <Link href="/products" class="accent-link">All products</Link>
+            <Link :href="productRoutes.index.url()" class="accent-link"
+                >All products</Link
+            >
             <span class="breadcrumb-separator" aria-hidden="true">/</span>
             <span class="breadcrumb-current">Add product</span>
         </nav>
@@ -265,7 +268,11 @@ function submit() {
                     >
                         {{ form.processing ? 'Saving…' : 'Add product' }}
                     </button>
-                    <Link href="/products" class="btn btn-outline">Cancel</Link>
+                    <Link
+                        :href="productRoutes.index.url()"
+                        class="btn btn-outline"
+                        >Cancel</Link
+                    >
                 </div>
             </form>
 

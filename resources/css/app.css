@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -6,8 +6,8 @@
 @theme inline {
     --font-sans:
         Instrument Sans, ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+        "Noto Color Emoji";
 }
 
 /*
@@ -57,10 +57,69 @@
     --radius-control: 8px; /* buttons, inputs */
     --radius-card: 12px; /* cards, panels, images */
     --radius-pill: 999px; /* badges, swatches */
+
+    color-scheme: light;
+}
+
+/*
+ * Dark colour scheme: the same tokens, re-valued. Turned on by the .dark class on <html>,
+ * which the navbar's theme toggle sets (see app.blade.php for the initial value).
+ */
+:root.dark {
+    /* Text */
+    --color-text: #ededed;
+    --color-text-secondary: #b4b4b4;
+    --color-text-muted: #a0a0a0;
+    --color-text-subtle: #7a7a7a;
+
+    /* Surfaces */
+    --color-surface: #121212;
+    --color-surface-muted: #1a1a1a;
+    --color-surface-hover: #262626;
+    --color-surface-overlay: rgb(18 18 18 / 0.85);
+
+    /* Borders */
+    --color-border: #2a2a2a;
+    --color-border-strong: #3d3d3d;
+    --color-border-swatch: rgb(255 255 255 / 0.25);
+
+    /* Primary buttons invert: light on dark */
+    --color-primary: #ededed;
+    --color-primary-hover: #d4d4d4;
+    --color-on-primary: #121212;
+
+    /* Accent, lifted so it reads on dark surfaces */
+    --color-accent: #4843b4;
+    --color-accent-hover: #5752c4;
+    --color-accent-soft: #24233f;
+    --color-on-accent: #ffffff;
+
+    --color-success: #4ade80;
+    --color-danger: #f87171;
+
+    --shadow-card-hover: 0 6px 20px rgb(0 0 0 / 0.5);
+
+    color-scheme: dark;
+}
+
+/*
+ * Theme switch animation. The navbar toggle sets data-theme-transition on <html> and starts a view
+ * transition; its script then grows the new theme out of the toggle in a circle. Turn off the
+ * browser's default cross-fade, so the old page stays fully visible until the circle covers it.
+ */
+:root[data-theme-transition]::view-transition-old(root),
+:root[data-theme-transition]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
 }
 
 /* Keyboard focus ring for every button, link and input (mouse clicks don't show it). */
 @layer base {
+    body {
+        background-color: var(--color-surface);
+        color: var(--color-text);
+    }
+
     :focus-visible {
         outline: 2px solid var(--color-accent);
         outline-offset: 2px;

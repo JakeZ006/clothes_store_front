@@ -54,7 +54,7 @@ describe('POST /products', function () {
         $response = $this->post('/products', $this->valid);
 
         $product = Product::sole();
-        $response->assertRedirect(route('ProductView', $product));
+        $response->assertRedirect(route('products.show', $product));
 
         expect($product)
             ->name->toBe('Alpine Jacket')

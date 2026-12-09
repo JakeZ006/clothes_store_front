@@ -1,6 +1,7 @@
 <script setup>
 import { router } from '@inertiajs/vue3';
 import { onBeforeUnmount, ref } from 'vue';
+import productRoutes from '@/routes/products';
 
 const props = defineProps({
     manufacturers: { type: Array, required: true },
@@ -12,19 +13,19 @@ const props = defineProps({
 });
 
 // Ids are kept as strings, as they arrive from the query string, so they match the <option> values.
-const selectedManufacturer = ref(props.filters.manufacturer ?? '')
-const selectedMaterial = ref(props.filters.material ?? '')
+const selectedManufacturer = ref(props.filters.manufacturer ?? '');
+const selectedMaterial = ref(props.filters.material ?? '');
 
 // Price slider position, shown next to it as you drag. Starts at the applied filter, or the top price.
-const priceLimit = ref(Number(props.filters.max_price ?? props.maxPrice))
+const priceLimit = ref(Number(props.filters.max_price ?? props.maxPrice));
 
 // Colour dropdown: native <select> options can't show swatches, so it's a <details> list of radio buttons.
-const selectedColour = ref(props.filters.colour ?? '')
-const colourMenu = ref(null)
+const selectedColour = ref(props.filters.colour ?? '');
+const colourMenu = ref(null);
 
 // How long the slider has to rest before its value is applied, so dragging sends one request, not dozens.
-const SLIDER_DELAY_MS = 100
-let sliderTimer = null
+const SLIDER_DELAY_MS = 100;
+let sliderTimer = null;
 
 /**
  * Reload the product list with the current filters, keeping the navbar search.
@@ -33,7 +34,7 @@ let sliderTimer = null
  * The URL is replaced rather than pushed, so Back leaves the page instead of stepping through filters.
  */
 function applyFilters({ keepSearch = true } = {}) {
-    clearTimeout(sliderTimer)
+    clearTimeout(sliderTimer);
 
     const params = {
         search: keepSearch ? props.filters.search : '',
@@ -42,49 +43,63 @@ function applyFilters({ keepSearch = true } = {}) {
         colour: selectedColour.value,
         // At the top of the range the slider filters nothing, so leave it out of the URL.
         max_price: priceLimit.value < props.maxPrice ? priceLimit.value : '',
-    }
+    };
 
-    router.get('/products', Object.fromEntries(Object.entries(params).filter(([, value]) => value !== '' && value != null)), {
-        only: ['products', 'filters'],
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    })
+    router.get(
+        productRoutes.index.url(),
+        Object.fromEntries(
+            Object.entries(params).filter(
+                ([, value]) => value !== '' && value != null,
+            ),
+        ),
+        {
+            only: ['products', 'filters'],
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        },
+    );
 }
 
 function applySliderSoon() {
-    clearTimeout(sliderTimer)
-    sliderTimer = setTimeout(applyFilters, SLIDER_DELAY_MS)
+    clearTimeout(sliderTimer);
+    sliderTimer = setTimeout(applyFilters, SLIDER_DELAY_MS);
 }
 
-onBeforeUnmount(() => clearTimeout(sliderTimer))
+onBeforeUnmount(() => clearTimeout(sliderTimer));
 
 // Close the list once a colour is picked, and apply it.
 function pickColour() {
-    colourMenu.value.open = false
-    applyFilters()
+    colourMenu.value.open = false;
+    applyFilters();
 }
 
 // Clear every filter and the search, as the old "Show all" link to /products did.
 function showAll() {
-    selectedManufacturer.value = ''
-    selectedMaterial.value = ''
-    selectedColour.value = ''
-    priceLimit.value = props.maxPrice
-    applyFilters({ keepSearch: false })
+    selectedManufacturer.value = '';
+    selectedMaterial.value = '';
+    selectedColour.value = '';
+    priceLimit.value = props.maxPrice;
+    applyFilters({ keepSearch: false });
 }
-
 </script>
 
 <template>
     <!-- Filters apply as they change: no Apply button. Enter doesn't trigger a full-page submit either. -->
     <form class="filters" @submit.prevent="applyFilters()">
         <label class="filter">
-            <select v-model="selectedManufacturer" class="field filter-select" name="manufacturer"
-                @change="applyFilters()">
+            <select
+                v-model="selectedManufacturer"
+                class="field filter-select"
+                name="manufacturer"
+                @change="applyFilters()"
+            >
                 <option value="">All manufacturers</option>
-                <option v-for="manufacturer in manufacturers" :key="manufacturer.id"
-                    :value="String(manufacturer.id)">
+                <option
+                    v-for="manufacturer in manufacturers"
+                    :key="manufacturer.id"
+                    :value="String(manufacturer.id)"
+                >
                     {{ manufacturer.name }}
                 </option>
             </select>
@@ -92,24 +107,50 @@ function showAll() {
 
         <div class="filter">
             <details ref="colourMenu" class="colour-dropdown">
-                <summary class="field filter-select colour-summary" aria-label="Colour">
+                <summary
+                    class="field filter-select colour-summary"
+                    aria-label="Colour"
+                >
                     <span class="colour-label">
-                        <span v-if="selectedColour" class="swatch" :style="{ backgroundColor: selectedColour }"></span>
+                        <span
+                            v-if="selectedColour"
+                            class="swatch"
+                            :style="{ backgroundColor: selectedColour }"
+                        ></span>
                         {{ selectedColour || 'All colours' }}
                     </span>
                 </summary>
 
                 <div class="colour-menu">
                     <label class="colour-option">
-                        <input v-model="selectedColour" class="sr-only" type="radio" name="colour" value=""
-                            @change="pickColour" />
+                        <input
+                            v-model="selectedColour"
+                            class="sr-only"
+                            type="radio"
+                            name="colour"
+                            value=""
+                            @change="pickColour"
+                        />
                         <span class="colour-label">All colours</span>
                     </label>
-                    <label v-for="colour in colours" :key="colour" class="colour-option">
-                        <input v-model="selectedColour" class="sr-only" type="radio" name="colour" :value="colour"
-                            @change="pickColour" />
+                    <label
+                        v-for="colour in colours"
+                        :key="colour"
+                        class="colour-option"
+                    >
+                        <input
+                            v-model="selectedColour"
+                            class="sr-only"
+                            type="radio"
+                            name="colour"
+                            :value="colour"
+                            @change="pickColour"
+                        />
                         <span class="colour-label">
-                            <span class="swatch" :style="{ backgroundColor: colour }"></span>
+                            <span
+                                class="swatch"
+                                :style="{ backgroundColor: colour }"
+                            ></span>
                             {{ colour }}
                         </span>
                     </label>
@@ -118,19 +159,34 @@ function showAll() {
         </div>
 
         <label class="filter">
-            <select v-model="selectedMaterial" class="field filter-select" name="material"
-                @change="applyFilters()">
+            <select
+                v-model="selectedMaterial"
+                class="field filter-select"
+                name="material"
+                @change="applyFilters()"
+            >
                 <option value="">All materials</option>
-                <option v-for="material in materials" :key="material.id" :value="String(material.id)">
+                <option
+                    v-for="material in materials"
+                    :key="material.id"
+                    :value="String(material.id)"
+                >
                     {{ material.name }}
                 </option>
             </select>
         </label>
 
-        <label class="filter price-filter">
-
-            <input v-model.number="priceLimit" class="price-slider" type="range" name="max_price"
-                min="0" :max="maxPrice" step="1" @input="applySliderSoon" />
+        <label class="price-filter filter">
+            <input
+                v-model.number="priceLimit"
+                class="price-slider"
+                type="range"
+                name="max_price"
+                min="0"
+                :max="maxPrice"
+                step="1"
+                @input="applySliderSoon"
+            />
             <span class="price-range" aria-hidden="true">
                 <span>£0</span>
                 <span>£{{ priceLimit }}</span>
@@ -138,7 +194,9 @@ function showAll() {
         </label>
 
         <div class="filter-actions">
-            <button class="btn btn-outline" type="button" @click="showAll">Reset Filters</button>
+            <button class="btn btn-outline" type="button" @click="showAll">
+                Reset Filters
+            </button>
         </div>
     </form>
 </template>

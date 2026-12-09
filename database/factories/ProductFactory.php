@@ -38,7 +38,7 @@ class ProductFactory extends Factory
      * @var list<string>
      */
     private const STYLES = [
-        'Classic', 'Relaxed', 'Slim Fit', 'Oversized', 'Essential', 'Heavyweight', 'Lightweight', 'Cropped', 'Vintage',
+        'Classic', 'Relaxed', 'Slim Fit', 'Oversized', 'Heavyweight', 'Lightweight', 'Cropped', 'Vintage',
     ];
 
     /**

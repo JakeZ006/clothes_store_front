@@ -7,8 +7,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 describe('route registration', function () {
     test('named routes resolve to the expected urls', function () {
-        expect(route('ProductList', absolute: false))->toBe('/products')
-            ->and(route('ProductView', 5, absolute: false))->toBe('/products/5')
+        expect(route('products.index', absolute: false))->toBe('/products')
+            ->and(route('products.show', 5, absolute: false))->toBe('/products/5')
             ->and(route('products.create', absolute: false))->toBe('/products/create')
             ->and(route('products.store', absolute: false))->toBe('/products');
     });
@@ -97,7 +97,7 @@ describe('GET /products query string', function () {
     });
 
     test('filters products', function (Closure $query, array $expected) {
-        $this->get(route('ProductList', $query->call($this)))
+        $this->get(route('products.index', $query->call($this)))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('products', fn ($products) => collect($products)->pluck('name')->all() === $expected));
@@ -122,7 +122,7 @@ describe('GET /products query string', function () {
     test('echoes the active filters back to the page', function () {
         $query = ['search' => 'shirt', 'colour' => 'white', 'max_price' => '30'];
 
-        $this->get(route('ProductList', [...$query, 'ignored' => 'x']))
+        $this->get(route('products.index', [...$query, 'ignored' => 'x']))
             ->assertInertia(fn (Assert $page) => $page->where('filters', $query));
     });
 
@@ -142,7 +142,7 @@ describe('GET /products/{product}', function () {
     test('renders the product view page with its relations', function () {
         $product = Product::factory()->create();
 
-        $this->get(route('ProductView', $product))
+        $this->get(route('products.show', $product))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('ProductView')

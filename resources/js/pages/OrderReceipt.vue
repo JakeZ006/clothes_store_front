@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppHeader from '@/components/AppHeader.vue';
+import productRoutes from '@/routes/products';
 
 const props = defineProps({
     order: {
@@ -98,7 +99,7 @@ function print() {
                             <p class="eyebrow">{{ item.manufacturer_name }}</p>
                             <Link
                                 v-if="item.product_id"
-                                :href="`/products/${item.product_id}`"
+                                :href="productRoutes.show.url(item.product_id)"
                                 class="line-name accent-link"
                                 >{{ item.product_name }}</Link
                             >
@@ -171,7 +172,9 @@ function print() {
                 </section>
 
                 <div class="actions">
-                    <Link href="/products" class="btn btn-primary"
+                    <Link
+                        :href="productRoutes.index.url()"
+                        class="btn btn-primary"
                         >Continue shopping</Link
                     >
                     <button

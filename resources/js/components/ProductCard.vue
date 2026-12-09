@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import AddToCartButton from '@/components/AddToCartButton.vue';
+import productRoutes from '@/routes/products';
 
 defineProps({
     product: { type: Object, required: true },
@@ -9,8 +10,11 @@ defineProps({
 
 <template>
     <article class="item-box">
-        <Link :href="`/products/${product.id}`" class="item-link">
-            <div class="item-image" :style="{ backgroundColor: product.colour }">
+        <Link :href="productRoutes.show.url(product.id)" class="item-link">
+            <div
+                class="item-image"
+                :style="{ backgroundColor: product.colour }"
+            >
                 <span class="badge">{{ product.size }}</span>
             </div>
 
@@ -20,7 +24,10 @@ defineProps({
 
                 <div class="details">
                     <span class="colour-label">
-                        <span class="swatch" :style="{ backgroundColor: product.colour }"></span>
+                        <span
+                            class="swatch"
+                            :style="{ backgroundColor: product.colour }"
+                        ></span>
                         {{ product.colour }}
                     </span>
                     <span class="separator" aria-hidden="true">·</span>
@@ -44,7 +51,9 @@ defineProps({
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background-color: var(--color-surface);
-    transition: box-shadow 0.15s, transform 0.15s;
+    transition:
+        box-shadow 0.15s,
+        transform 0.15s;
 }
 .item-box:hover {
     transform: translateY(-2px);

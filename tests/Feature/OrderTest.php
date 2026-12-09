@@ -8,7 +8,7 @@ use App\Models\Product;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    // One shared material: MaterialFactory only has three unique names.
+    // One shared material for both products.
     $this->material = Material::factory()->create(['name' => 'Wool']);
     $this->acme = Manufacturer::factory()->create(['name' => 'Acme']);
 
@@ -58,7 +58,6 @@ describe('POST /orders', function () {
             ->and($order->item_count)->toBe(5)
             ->and($order->line_count)->toBe(2)
             ->and($order->session_id)->not->toBeEmpty()
-            ->and($order->user_id)->toBeNull()
             ->and($order->placed_at)->not->toBeNull()
             ->and(session('cart'))->toBeNull();
 

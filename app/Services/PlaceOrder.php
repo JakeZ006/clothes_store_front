@@ -47,7 +47,6 @@ class PlaceOrder
         $order = DB::transaction(function () use ($details, $request, $lines, $subtotalPence, $shippingPence, $discountPence) {
             $order = Order::create([
                 ...$details,
-                'user_id' => $request->user()?->id,
                 'session_id' => $request->session()->getId(),
                 'currency' => 'GBP',
                 'subtotal' => Cart::fromPence($subtotalPence),

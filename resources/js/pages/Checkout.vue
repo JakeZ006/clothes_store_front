@@ -2,6 +2,9 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppHeader from '@/components/AppHeader.vue';
+import cartRoutes from '@/routes/cart';
+import orderRoutes from '@/routes/orders';
+import productRoutes from '@/routes/products';
 
 const page = usePage();
 const cart = computed(() => page.props.cart);
@@ -58,7 +61,7 @@ function fillAll() {
 }
 
 function placeOrder() {
-    form.post('/orders');
+    form.post(orderRoutes.store.url());
 }
 
 const options = { preserveScroll: true };
@@ -68,11 +71,11 @@ function setQuantity(item, quantity) {
         return remove(item);
     }
 
-    router.patch(`/cart/${item.id}`, { quantity }, options);
+    router.patch(cartRoutes.update.url(item.id), { quantity }, options);
 }
 
 function remove(item) {
-    router.delete(`/cart/${item.id}`, options);
+    router.delete(cartRoutes.destroy.url(item.id), options);
 }
 </script>
 
@@ -85,7 +88,7 @@ function remove(item) {
 
         <div v-if="!cart.count" class="empty">
             <p>Your cart is empty.</p>
-            <Link href="/products" class="btn btn-primary"
+            <Link :href="productRoutes.index.url()" class="btn btn-primary"
                 >Browse products</Link
             >
         </div>
@@ -95,7 +98,7 @@ function remove(item) {
                 <ul class="lines">
                     <li v-for="item in cart.items" :key="item.id" class="line">
                         <Link
-                            :href="`/products/${item.id}`"
+                            :href="productRoutes.show.url(item.id)"
                             class="line-image"
                             :style="{ backgroundColor: item.colour }"
                         >
@@ -105,7 +108,7 @@ function remove(item) {
                         <div class="line-info">
                             <p class="eyebrow">{{ item.manufacturer }}</p>
                             <Link
-                                :href="`/products/${item.id}`"
+                                :href="productRoutes.show.url(item.id)"
                                 class="line-name accent-link"
                                 >{{ item.name }}</Link
                             >

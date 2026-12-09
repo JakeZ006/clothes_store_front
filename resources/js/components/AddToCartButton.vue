@@ -1,6 +1,7 @@
 <script setup>
 import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import cartRoutes from '@/routes/cart';
 
 const props = defineProps({
     productId: { type: Number, required: true },
@@ -14,19 +15,26 @@ const ADDED_DURATION = 900;
 let resetTimer;
 
 function addToCart() {
-    router.post(`/cart/${props.productId}`, { quantity: props.quantity }, {
-        preserveScroll: true,
-        preserveState: true,
-        onStart: () => {
-            clearTimeout(resetTimer);
-            status.value = 'adding';
+    router.post(
+        cartRoutes.store.url(props.productId),
+        { quantity: props.quantity },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onStart: () => {
+                clearTimeout(resetTimer);
+                status.value = 'adding';
+            },
+            onSuccess: () => {
+                status.value = 'added';
+                resetTimer = setTimeout(
+                    () => (status.value = 'idle'),
+                    ADDED_DURATION,
+                );
+            },
+            onError: () => (status.value = 'idle'),
         },
-        onSuccess: () => {
-            status.value = 'added';
-            resetTimer = setTimeout(() => (status.value = 'idle'), ADDED_DURATION);
-        },
-        onError: () => (status.value = 'idle'),
-    });
+    );
 }
 </script>
 
@@ -38,17 +46,39 @@ function addToCart() {
         :disabled="status === 'adding'"
         @click="addToCart"
     >
-        <svg v-if="status === 'added'" class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+            v-if="status === 'added'"
+            class="tick"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
             <path d="m5 12 5 5 9-10" pathLength="1" />
         </svg>
-        <svg v-else class="trolley" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+            v-else
+            class="trolley"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
             <circle cx="9" cy="20" r="1.5" />
             <circle cx="18" cy="20" r="1.5" />
-            <path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6.2" />
+            <path
+                d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6.2"
+            />
         </svg>
-        <span class="label">{{ status === 'added' ? 'Added' : 'Add to cart' }}</span>
+        <span class="label">{{
+            status === 'added' ? 'Added' : 'Add to cart'
+        }}</span>
     </button>
 </template>
 
@@ -105,24 +135,47 @@ function addToCart() {
 }
 
 @keyframes roll {
-    from { transform: translateX(-2px) rotate(-6deg); }
-    to { transform: translateX(2px) rotate(6deg); }
+    from {
+        transform: translateX(-2px) rotate(-6deg);
+    }
+    to {
+        transform: translateX(2px) rotate(6deg);
+    }
 }
 @keyframes pop {
-    0% { transform: scale(1); }
-    30% { transform: scale(0.9); }
-    100% { transform: scale(1); }
+    0% {
+        transform: scale(1);
+    }
+    30% {
+        transform: scale(0.9);
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 @keyframes ripple {
-    from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 60%, transparent); }
-    to { box-shadow: 0 0 0 12px transparent; }
+    from {
+        box-shadow: 0 0 0 0
+            color-mix(in srgb, var(--color-success) 60%, transparent);
+    }
+    to {
+        box-shadow: 0 0 0 12px transparent;
+    }
 }
 @keyframes draw {
-    to { stroke-dashoffset: 0; }
+    to {
+        stroke-dashoffset: 0;
+    }
 }
 @keyframes slide-up {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 /* Respect the "reduce motion" accessibility setting: keep the colour change, drop the movement. */

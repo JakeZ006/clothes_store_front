@@ -20,6 +20,8 @@ class MaterialFactory extends Factory
         return [
             'name' => fake()->unique()->randomElement([
                 'Recycled Polyester', 'Linen', 'Wool',
+                'Organic Cotton', 'Hemp', 'Bamboo', 'Merino Wool', 'Tencel',
+                'Cashmere', 'Silk', 'Denim', 'Corduroy', 'Fleece', 'Modal',
             ]),
         ];
     }

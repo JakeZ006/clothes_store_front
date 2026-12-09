@@ -29,7 +29,6 @@ test('a search is logged with its term, result count and context', function () {
         ->filters->toBeNull()
         ->device_type->toBe('mobile')
         ->user_agent->toContain('iPhone')
-        ->user_id->toBeNull()
         ->session_id->not->toBeEmpty()
         ->searched_at->not->toBeNull();
 });

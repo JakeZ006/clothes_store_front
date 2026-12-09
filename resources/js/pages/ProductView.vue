@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AddToCartButton from '@/components/AddToCartButton.vue';
 import AppHeader from '@/components/AppHeader.vue';
+import productRoutes from '@/routes/products';
 
 defineProps({
     product: {
@@ -13,7 +14,6 @@ defineProps({
 
 // How many to add; the server rejects anything outside 1–99.
 const quantity = ref(1);
-
 </script>
 
 <template>
@@ -23,38 +23,68 @@ const quantity = ref(1);
 
     <main class="page">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <Link href="/products" class="accent-link">All products</Link>
+            <Link :href="productRoutes.index.url()" class="accent-link"
+                >All products</Link
+            >
             <span class="breadcrumb-separator" aria-hidden="true">/</span>
             <span class="breadcrumb-current">{{ product.name }}</span>
         </nav>
 
         <article class="product">
-            <div class="product-image" :style="{ backgroundColor: product.colour }">
+            <div
+                class="product-image"
+                :style="{ backgroundColor: product.colour }"
+            >
                 <span class="badge size-badge">{{ product.size }}</span>
             </div>
 
             <div class="product-info">
-                <p class="eyebrow manufacturer">{{ product.manufacturer.name }}</p>
+                <p class="eyebrow manufacturer">
+                    {{ product.manufacturer.name }}
+                </p>
                 <h1 class="name">{{ product.name }}</h1>
                 <p class="price">£{{ product.price }}</p>
 
                 <div class="buy">
                     <div class="stepper" role="group" aria-label="Quantity">
-                        <button type="button" class="step" aria-label="Decrease quantity"
-                            :disabled="quantity <= 1" @click="quantity--">−</button>
-                        <span class="step-value" aria-live="polite">{{ quantity }}</span>
-                        <button type="button" class="step" aria-label="Increase quantity"
-                            :disabled="quantity >= 99" @click="quantity++">+</button>
+                        <button
+                            type="button"
+                            class="step"
+                            aria-label="Decrease quantity"
+                            :disabled="quantity <= 1"
+                            @click="quantity--"
+                        >
+                            −
+                        </button>
+                        <span class="step-value" aria-live="polite">{{
+                            quantity
+                        }}</span>
+                        <button
+                            type="button"
+                            class="step"
+                            aria-label="Increase quantity"
+                            :disabled="quantity >= 99"
+                            @click="quantity++"
+                        >
+                            +
+                        </button>
                     </div>
 
-                    <AddToCartButton :product-id="product.id" :quantity="quantity" large />
+                    <AddToCartButton
+                        :product-id="product.id"
+                        :quantity="quantity"
+                        large
+                    />
                 </div>
 
                 <dl class="attributes">
                     <div class="attribute">
                         <dt>Colour</dt>
                         <dd class="colour-label colour">
-                            <span class="swatch" :style="{ backgroundColor: product.colour }"></span>
+                            <span
+                                class="swatch"
+                                :style="{ backgroundColor: product.colour }"
+                            ></span>
                             {{ product.colour }}
                         </dd>
                     </div>
@@ -72,7 +102,11 @@ const quantity = ref(1);
                     </div>
                 </dl>
 
-                <Link href="/products" class="btn btn-outline back-button">&larr; Back to all products</Link>
+                <Link
+                    :href="productRoutes.index.url()"
+                    class="btn btn-outline back-button"
+                    >&larr; Back to all products</Link
+                >
             </div>
         </article>
     </main>

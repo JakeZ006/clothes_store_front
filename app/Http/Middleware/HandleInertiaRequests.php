@@ -38,10 +38,6 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
-            'auth' => [
-                'user' => $request->user(),
-            ],
             'cart' => fn () => app(Cart::class)->summary(),
             // Whether to show the Admin menu; the admin routes check the same thing in RestrictToAdminIps.
             'isAdmin' => RestrictToAdminIps::allows($request),

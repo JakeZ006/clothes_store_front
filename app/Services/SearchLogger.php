@@ -49,7 +49,6 @@ class SearchLogger
         $request->session()->put(self::SESSION_KEY, ['term' => $normalised, 'at' => now()->getTimestamp()]);
 
         return SearchLog::create([
-            'user_id' => $request->user()?->id,
             'session_id' => $request->session()->getId(),
             'term' => $term,
             'normalised_term' => $normalised,

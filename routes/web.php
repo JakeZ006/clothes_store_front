@@ -14,8 +14,8 @@ Route::middleware('admin')->group(function () {
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 });
 
-Route::get('/products', [ProductController::class, 'index'])->name('ProductList');
-Route::get('/products/{product}', [ProductController::class, 'show'])->name('ProductView');
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
 
 Route::get('/checkout', [CartController::class, 'index'])->name('checkout');
 Route::post('/cart/{product}', [CartController::class, 'store'])->name('cart.store');

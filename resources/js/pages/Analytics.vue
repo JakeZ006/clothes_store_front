@@ -7,7 +7,8 @@ import RankedBarList from '@/components/analytics/RankedBarList.vue';
 import StatTiles from '@/components/analytics/StatTiles.vue';
 import AppHeader from '@/components/AppHeader.vue';
 import { formatValue } from '@/lib/format';
-import { ProductList, ProductView } from '@/routes';
+import { analytics } from '@/routes';
+import productRoutes from '@/routes/products';
 
 // Each section's metrics are deferred props (see AnalyticsController::SECTIONS), loaded after the page
 // appears. To add a widget: add its metric to AnalyticsController, its name here, and a card below.
@@ -84,13 +85,14 @@ const isAllZero = (points) => points.every((point) => point.value === 0);
 
 // Links from a row to the matching products. Ids that aren't numbers (e.g. deleted products) aren't linked.
 const productLink = (item) =>
-    typeof item.id === 'number' ? ProductView.url(item.id) : null;
+    typeof item.id === 'number' ? productRoutes.show.url(item.id) : null;
 // Colours are filtered by name; manufacturers and materials by id.
 const filterLink = (filter) => (item) =>
     filter === 'colour' || typeof item.id === 'number'
-        ? ProductList.url({ query: { [filter]: item.id } })
+        ? productRoutes.index.url({ query: { [filter]: item.id } })
         : null;
-const searchLink = (item) => ProductList.url({ query: { search: item.id } });
+const searchLink = (item) =>
+    productRoutes.index.url({ query: { search: item.id } });
 </script>
 
 <template>
@@ -113,7 +115,7 @@ const searchLink = (item) => ProductList.url({ query: { search: item.id } });
                 <Link
                     v-for="option in period.options"
                     :key="option.key"
-                    :href="`/analytics?period=${option.key}`"
+                    :href="analytics.url({ query: { period: option.key } })"
                     class="period-option"
                     :class="{ selected: option.key === period.key }"
                     :aria-current="

@@ -6,14 +6,12 @@ use Database\Factories\SearchLogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * One product search, recorded for analytics.
  *
  * @property int $id
- * @property int|null $user_id
  * @property string $session_id
  * @property string $term
  * @property string $normalised_term
@@ -26,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'user_id', 'session_id', 'term', 'normalised_term', 'results_count', 'filters',
+    'session_id', 'term', 'normalised_term', 'results_count', 'filters',
     'device_type', 'user_agent', 'searched_at',
 ])]
 class SearchLog extends Model
@@ -61,15 +59,5 @@ class SearchLog extends Model
     public static function normalise(string $term): string
     {
         return mb_strtolower((string) preg_replace('/\s+/u', ' ', trim($term)));
-    }
-
-    /**
-     * Get the user who searched, if they were logged in.
-     *
-     * @return BelongsTo<User, $this>
-     */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
     }
 }
