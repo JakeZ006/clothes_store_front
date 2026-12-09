@@ -23,7 +23,7 @@ const selectedColour = ref(props.filters.colour ?? '')
 const colourMenu = ref(null)
 
 // How long the slider has to rest before its value is applied, so dragging sends one request, not dozens.
-const SLIDER_DELAY_MS = 300
+const SLIDER_DELAY_MS = 100
 let sliderTimer = null
 
 /**
