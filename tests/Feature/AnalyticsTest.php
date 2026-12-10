@@ -39,6 +39,9 @@ function tileValues(array $tiles): array
 }
 
 beforeEach(function () {
+    // Analytics is an admin page: admins only, from an allowed IP.
+    asAdmin();
+
     // "Now" for every test: the last 30 days run from 10 Nov 00:00; the previous 30 from 11 Oct 12:00.
     $this->travelTo(CarbonImmutable::parse('2026-12-09 12:00:00'));
     $this->period = Period::fromKey('30d');

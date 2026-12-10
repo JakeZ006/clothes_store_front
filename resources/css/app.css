@@ -16,25 +16,26 @@
  */
 :root {
     /* Text */
-    --color-text: #1a1a1a;
-    --color-text-secondary: #555555;
-    --color-text-muted: #666666;
-    --color-text-subtle: #888888;
+    --color-text: #18181b;
+    --color-text-secondary: #52525b;
+    --color-text-muted: #71717a;
+    --color-text-subtle: #a1a1aa;
 
-    /* Surfaces */
+    /* Surfaces: the page sits one step off white, so cards and panels (surface) lift off it. */
+    --color-page: #fafafa;
     --color-surface: #ffffff;
-    --color-surface-muted: #fafafa;
-    --color-surface-hover: #f2f2f2;
-    --color-surface-overlay: rgb(255 255 255 / 0.9);
+    --color-surface-muted: #f4f4f5;
+    --color-surface-hover: #f1f1f3;
+    --color-surface-overlay: rgb(255 255 255 / 0.8);
 
     /* Borders */
-    --color-border: #e5e5e5;
-    --color-border-strong: #d4d4d4;
+    --color-border: #e4e4e7;
+    --color-border-strong: #d4d4d8;
     --color-border-swatch: rgb(0 0 0 / 0.2);
 
     /* Primary (dark) buttons */
-    --color-primary: #1a1a1a;
-    --color-primary-hover: #333333;
+    --color-primary: #18181b;
+    --color-primary-hover: #3f3f46;
     --color-on-primary: #ffffff;
 
     /* Accent: the brand colour, used sparingly for highlights (focus, badges, active states, link hovers).
@@ -47,15 +48,36 @@
     /* Confirmation, e.g. "Added" on the add-to-cart button */
     --color-success: #15803d;
 
+    /* Caution, e.g. low stock. warning is for text (readable on white); warning-border is the
+       brighter yellow for outlines, e.g. a pigeonhole waiting on an out-of-stock garment. */
+    --color-warning: #b45309;
+    --color-warning-border: #eab308;
+
     /* Form validation errors */
     --color-danger: #b91c1c;
 
-    /* Shadows */
-    --shadow-card-hover: 0 6px 20px rgb(0 0 0 / 0.08);
+    /* Shadows: xs rests under cards and controls, sm under panels and menus, card-hover lifts. */
+    --shadow-xs: 0 1px 2px rgb(24 24 27 / 0.05);
+    --shadow-sm:
+        0 1px 2px rgb(24 24 27 / 0.04), 0 4px 12px -2px rgb(24 24 27 / 0.06);
+    --shadow-card:
+        0 1px 2px rgb(24 24 27 / 0.04), 0 6px 16px -6px rgb(24 24 27 / 0.08);
+    --shadow-card-hover:
+        0 2px 4px rgb(24 24 27 / 0.04), 0 18px 36px -12px rgb(24 24 27 / 0.2);
+    /* Coloured lift under accent buttons. */
+    --shadow-accent: 0 4px 14px -4px rgb(82 77 216 / 0.55);
+
+    /* Soft accent light behind the top of every page. */
+    --page-glow: rgb(82 77 216 / 0.09);
+
+    /* What garment outlines are mixed with: darker on light, lighter on dark (see GarmentArt). */
+    --garment-edge: black;
+    /* How light the pastel backdrop behind a garment is (OKLCH lightness). */
+    --garment-tint-l: 0.95;
 
     /* Corner radius */
-    --radius-control: 8px; /* buttons, inputs */
-    --radius-card: 12px; /* cards, panels, images */
+    --radius-control: 10px; /* buttons, inputs */
+    --radius-card: 14px; /* cards, panels, images */
     --radius-pill: 999px; /* badges, swatches */
 
     color-scheme: light;
@@ -67,26 +89,27 @@
  */
 :root.dark {
     /* Text */
-    --color-text: #ededed;
-    --color-text-secondary: #b4b4b4;
-    --color-text-muted: #a0a0a0;
-    --color-text-subtle: #7a7a7a;
+    --color-text: #ededef;
+    --color-text-secondary: #b4b4bb;
+    --color-text-muted: #a1a1aa;
+    --color-text-subtle: #71717a;
 
     /* Surfaces */
-    --color-surface: #121212;
-    --color-surface-muted: #1a1a1a;
-    --color-surface-hover: #262626;
-    --color-surface-overlay: rgb(18 18 18 / 0.85);
+    --color-page: #0e0e10;
+    --color-surface: #161618;
+    --color-surface-muted: #1c1c1f;
+    --color-surface-hover: #26262a;
+    --color-surface-overlay: rgb(22 22 24 / 0.8);
 
     /* Borders */
-    --color-border: #2a2a2a;
-    --color-border-strong: #3d3d3d;
+    --color-border: #27272a;
+    --color-border-strong: #3f3f46;
     --color-border-swatch: rgb(255 255 255 / 0.25);
 
     /* Primary buttons invert: light on dark */
-    --color-primary: #ededed;
-    --color-primary-hover: #d4d4d4;
-    --color-on-primary: #121212;
+    --color-primary: #ededef;
+    --color-primary-hover: #d4d4d8;
+    --color-on-primary: #161618;
 
     /* Accent, lifted so it reads on dark surfaces */
     --color-accent: #4843b4;
@@ -95,9 +118,21 @@
     --color-on-accent: #ffffff;
 
     --color-success: #4ade80;
+    --color-warning: #fbbf24;
+    --color-warning-border: #facc15;
     --color-danger: #f87171;
 
-    --shadow-card-hover: 0 6px 20px rgb(0 0 0 / 0.5);
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px -2px rgb(0 0 0 / 0.4);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 16px -6px rgb(0 0 0 / 0.5);
+    --shadow-card-hover:
+        0 2px 4px rgb(0 0 0 / 0.3), 0 18px 36px -12px rgb(0 0 0 / 0.7);
+    --shadow-accent: 0 4px 14px -4px rgb(72 67 180 / 0.6);
+
+    --page-glow: rgb(110 104 240 / 0.14);
+
+    --garment-edge: white;
+    --garment-tint-l: 0.27;
 
     color-scheme: dark;
 }
@@ -113,16 +148,39 @@
     mix-blend-mode: normal;
 }
 
-/* Keyboard focus ring for every button, link and input (mouse clicks don't show it). */
 @layer base {
     body {
-        background-color: var(--color-surface);
+        min-height: 100vh;
+        background:
+            radial-gradient(
+                ellipse 90% 420px at 50% 0,
+                var(--page-glow),
+                transparent
+            ),
+            var(--color-page);
+        background-repeat: no-repeat;
         color: var(--color-text);
     }
 
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    /* Keyboard focus ring for every button, link and input (mouse clicks don't show it). */
     :focus-visible {
         outline: 2px solid var(--color-accent);
         outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
     }
 }
 
@@ -135,7 +193,7 @@
     .page {
         max-width: 1200px;
         margin: auto;
-        padding: 24px;
+        padding: 32px 24px;
     }
 
     /* Buttons: add .btn-primary (filled) or .btn-outline. */
@@ -148,29 +206,54 @@
         font-weight: 600;
         white-space: nowrap;
         cursor: pointer;
+        transition:
+            background-color 0.15s,
+            border-color 0.15s,
+            color 0.15s,
+            box-shadow 0.15s,
+            transform 0.1s;
+    }
+    .btn:active:not(:disabled) {
+        transform: translateY(1px);
     }
     .btn-primary {
         background-color: var(--color-primary);
         color: var(--color-on-primary);
+        box-shadow: var(--shadow-xs);
     }
     .btn-primary:hover {
         background-color: var(--color-primary-hover);
     }
     /* Accent-coloured call to action, e.g. Add to cart and checkout. */
+    /* A slight top-lit gradient and a coloured shadow give it some lift. */
     .btn-accent {
         background-color: var(--color-accent);
+        background-image: linear-gradient(
+            to bottom,
+            rgb(255 255 255 / 0.12),
+            transparent
+        );
         color: var(--color-on-accent);
+        box-shadow:
+            var(--shadow-accent),
+            inset 0 1px 0 rgb(255 255 255 / 0.18);
     }
-    .btn-accent:hover {
+    .btn-accent:hover:not(:disabled) {
         background-color: var(--color-accent-hover);
+        box-shadow:
+            0 6px 18px -4px rgb(82 77 216 / 0.6),
+            inset 0 1px 0 rgb(255 255 255 / 0.18);
     }
+    /* Secondary button: a quiet bordered surface. */
     .btn-outline {
-        border: 1px solid var(--color-primary);
-        color: var(--color-primary);
+        border: 1px solid var(--color-border-strong);
+        background-color: var(--color-surface);
+        color: var(--color-text);
+        box-shadow: var(--shadow-xs);
     }
-    .btn-outline:hover {
-        background-color: var(--color-primary);
-        color: var(--color-on-primary);
+    .btn-outline:hover:not(:disabled) {
+        border-color: var(--color-text-subtle);
+        background-color: var(--color-surface-hover);
     }
 
     /* Text inputs and dropdowns. */
@@ -179,13 +262,60 @@
         border: 1px solid var(--color-border-strong);
         border-radius: var(--radius-control);
         outline: none;
+        box-shadow: var(--shadow-xs);
+        transition:
+            border-color 0.15s,
+            box-shadow 0.15s;
+    }
+    .field:hover:not(:focus) {
+        border-color: var(--color-text-subtle);
     }
     .field:focus {
         border-color: var(--color-accent);
         box-shadow: 0 0 0 3px var(--color-accent-soft);
     }
 
+    .field[aria-invalid='true'] {
+        border-color: var(--color-danger);
+    }
+
+    /* A labelled form field: <label class="form-field"><span class="form-label">…</span><input class="field form-input"></label>. */
+    .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+    /* "(optional)" after a label. */
+    .form-optional {
+        font-weight: 400;
+        color: var(--color-text-muted);
+    }
+    /* A full-width text input or dropdown inside a form field (use with .field). */
+    .form-input {
+        width: 100%;
+        padding: 0 12px;
+        background-color: var(--color-surface);
+    }
+    /* A dropdown with our own arrow, so it matches the rest of the UI (use with .field). */
+    .select {
+        padding: 0 36px 0 12px;
+        background-color: var(--color-surface);
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 16px;
+        cursor: pointer;
+    }
+
     /* Text link that turns the accent colour on hover. */
+    .accent-link {
+        transition: color 0.15s;
+    }
     .accent-link:hover {
         color: var(--color-accent);
     }
@@ -208,9 +338,54 @@
         padding: 2px 8px;
         border-radius: var(--radius-pill);
         background-color: var(--color-surface-overlay);
+        backdrop-filter: blur(6px);
+        box-shadow: var(--shadow-xs);
         font-size: 0.75rem;
         font-weight: 600;
         text-align: center;
+    }
+
+    /*
+     * Small rounded status label: a soft tint of its own text colour behind it.
+     * Add .pill-success / .pill-warning / .pill-danger / .pill-accent, and .pill-dot for a leading dot.
+     */
+    .pill {
+        --pill-color: var(--color-text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        padding: 2px 10px;
+        border-radius: var(--radius-pill);
+        background-color: color-mix(
+            in srgb,
+            var(--pill-color) 12%,
+            transparent
+        );
+        color: var(--pill-color);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .pill-success {
+        --pill-color: var(--color-success);
+    }
+    .pill-warning {
+        --pill-color: var(--color-warning);
+    }
+    .pill-danger {
+        --pill-color: var(--color-danger);
+    }
+    .pill-accent {
+        --pill-color: var(--color-accent);
+    }
+    .pill-dot::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: var(--radius-pill);
+        background-color: currentColor;
     }
 
     /* Colour dot followed by the colour's name. */
@@ -227,10 +402,200 @@
         border-radius: var(--radius-pill);
     }
 
+    /* ---------- Page text ---------- */
+
+    /* A page's heading on the left with controls (search, period picker…) on the right. */
+    .page-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    /* A page's main heading, and the line of muted text under it. */
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+    }
+    .page-subtitle {
+        margin-top: 4px;
+        color: var(--color-text-muted);
+    }
+    /* Heading of a section within a page. */
+    .section-title {
+        margin-bottom: 12px;
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+    /* Secondary text: hints, counts, metadata. */
+    .muted {
+        color: var(--color-text-muted);
+    }
+    /* Validation or request error, under a field or form. */
+    .form-error {
+        font-size: 0.8125rem;
+        color: var(--color-danger);
+    }
+    /* Error banner across a page, e.g. a refused pick. */
+    .alert-error {
+        padding: 12px 16px;
+        border: 1px solid
+            color-mix(in srgb, var(--color-danger) 40%, transparent);
+        border-radius: var(--radius-control);
+        background-color: color-mix(
+            in srgb,
+            var(--color-danger) 8%,
+            transparent
+        );
+        color: var(--color-danger);
+        font-weight: 600;
+    }
+    /* "Nothing here" message in place of an empty list or table. */
+    .empty-state {
+        padding: 64px 16px;
+        text-align: center;
+        color: var(--color-text-muted);
+    }
+
+    /* Trail above a page heading: Products / Add product. */
+    .breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        font-size: 0.875rem;
+        color: var(--color-text-muted);
+    }
+    .breadcrumb-current {
+        color: var(--color-text);
+        font-weight: 600;
+    }
+
+    /* A bordered frame around a .data-table that scrolls sideways on narrow screens. */
+    .data-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-card);
+        background-color: var(--color-surface);
+        box-shadow: var(--shadow-xs);
+    }
+    /* A plain table of records: muted header row, a rule under each row. */
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9375rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .data-table th {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--color-border);
+        background-color: var(--color-surface-muted);
+        color: var(--color-text-muted);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-align: left;
+    }
+    .data-table td {
+        padding: 12px;
+        border-bottom: 1px solid var(--color-border);
+    }
+    .data-table tbody tr {
+        transition: background-color 0.1s;
+    }
+    .data-table tbody tr:hover {
+        background-color: color-mix(
+            in srgb,
+            var(--color-surface-hover) 60%,
+            transparent
+        );
+    }
+    /* Inside a frame, the frame's own border closes the last row. */
+    .data-table-wrap .data-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Bordered box grouping related content. */
+    .panel {
+        padding: 20px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-card);
+        background-color: var(--color-surface);
+        box-shadow: var(--shadow-card);
+    }
+    /* A quieter panel on a grey background, e.g. an order summary. */
+    .panel-muted {
+        background-color: var(--color-surface-muted);
+        box-shadow: none;
+    }
+    /* A panel lifted off the page: the main thing to look at, e.g. the next unit to pick. */
+    .panel-raised {
+        padding: 24px;
+        box-shadow: var(--shadow-card-hover);
+    }
+
+    /* Prices, totals and counts: figures line up. */
+    .numeric {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- More buttons (with .btn) ---------- */
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    /* Compact button for rows in a list or table. */
+    .btn-small {
+        height: 32px;
+        padding: 0 12px;
+    }
+    /* Quiet button: no border, muted text. */
+    .btn-ghost {
+        color: var(--color-text-muted);
+    }
+    .btn-ghost:hover:not(:disabled) {
+        background-color: var(--color-surface-hover);
+        color: var(--color-text);
+    }
+    /* Destructive action: filled for the confirming button, outlined to start it. */
+    .btn-danger {
+        border: 1px solid var(--color-danger);
+        background-color: var(--color-danger);
+        color: var(--color-on-primary);
+    }
+    .btn-danger-outline {
+        border: 1px solid var(--color-danger);
+        color: var(--color-danger);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+        background-color: var(--color-danger);
+        color: var(--color-on-primary);
+    }
+    /* Full-width, tall call to action, e.g. Picked on a handheld. */
+    .btn-block {
+        justify-content: center;
+        width: 100%;
+    }
+    /* Taller and larger still, to hit at arm's length on a handheld (with .btn-block). */
+    .big-button {
+        height: 56px;
+        font-size: 1.125rem;
+    }
+
     @media (max-width: 640px) {
         .page {
-            padding-left: 16px;
-            padding-right: 16px;
+            padding: 20px 16px;
+        }
+        /* Pick list tables: Started (the 3rd column) is the least useful on a handheld. */
+        .pick-lists th:nth-child(3),
+        .pick-lists td:nth-child(3) {
+            display: none;
         }
     }
 }

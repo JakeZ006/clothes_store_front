@@ -12,9 +12,9 @@ beforeEach(function () {
     $material = Material::factory()->create(['name' => 'Wool']);
     $acme = Manufacturer::factory()->create(['name' => 'Acme']);
 
-    $this->hoodie = Product::factory()->for($acme)->for($material)->create(['name' => 'Classic Hoodie', 'colour' => 'navy']);
-    Product::factory()->for($acme)->for($material)->create(['name' => 'Relaxed Hoodie', 'colour' => 'black']);
-    Product::factory()->for($acme)->for($material)->create(['name' => 'Slim Fit Jeans', 'colour' => 'navy']);
+    $this->hoodie = Product::factory()->for($acme)->for($material)->inStock()->create(['name' => 'Classic Hoodie', 'colour' => 'navy']);
+    Product::factory()->for($acme)->for($material)->inStock()->create(['name' => 'Relaxed Hoodie', 'colour' => 'black']);
+    Product::factory()->for($acme)->for($material)->inStock()->create(['name' => 'Slim Fit Jeans', 'colour' => 'navy']);
 });
 
 test('a search is logged with its term, result count and context', function () {

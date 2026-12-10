@@ -37,11 +37,12 @@ function routeNamesUsedByFrontend(): array
         }
 
         // import productRoutes from '@/routes/products'; ... productRoutes.show.url(...)
-        preg_match_all('~import\s+(\w+)\s+from\s*[\'"]@/routes/([\w-]+)[\'"]~', $source, $groups, PREG_SET_ORDER);
+        // Nested groups too: '@/routes/picking/items' is the picking.items.* routes.
+        preg_match_all('~import\s+(\w+)\s+from\s*[\'"]@/routes/([\w/-]+)[\'"]~', $source, $groups, PREG_SET_ORDER);
         foreach ($groups as [, $alias, $group]) {
             preg_match_all('~\b'.preg_quote($alias, '~').'\.(\w+)~', $source, $actions);
             foreach ($actions[1] as $action) {
-                $names[] = "{$group}.{$action}";
+                $names[] = str_replace('/', '.', $group).".{$action}";
             }
         }
     }

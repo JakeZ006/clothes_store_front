@@ -4,6 +4,9 @@ use App\Models\Product;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
+    // Only logged-in accounts can check out; see GuestCheckoutTest for guests.
+    asCustomer();
+
     $this->product = Product::factory()->create(['name' => 'Alpine Jacket', 'price' => 12.40]);
 });
 

@@ -30,7 +30,7 @@ describe('route registration', function () {
 
 describe('GET /products', function () {
     test('renders the product list page with every prop', function () {
-        Product::factory()->count(3)->create();
+        Product::factory()->count(3)->inStock()->create();
 
         $this->get('/products')
             ->assertOk()
@@ -39,6 +39,7 @@ describe('GET /products', function () {
                 ->has('products', 3, fn (Assert $product) => $product
                     ->has('manufacturer.name')
                     ->has('material.name')
+                    ->whereType('weight', 'integer')
                     ->etc())
                 ->has('manufacturers', 3)
                 ->has('materials', 3)
@@ -58,7 +59,7 @@ describe('GET /products', function () {
 
     test('lists products alphabetically by name', function () {
         foreach (['Cosy Socks', 'Alpine Jacket', 'Breezy Shirt'] as $name) {
-            Product::factory()->create(['name' => $name]);
+            Product::factory()->inStock()->create(['name' => $name]);
         }
 
         $this->get('/products')
@@ -69,7 +70,7 @@ describe('GET /products', function () {
     });
 
     test('prices always have two decimal places', function () {
-        Product::factory()->create(['price' => 12.4]);
+        Product::factory()->inStock()->create(['price' => 12.4]);
 
         $this->get('/products')
             ->assertInertia(fn (Assert $page) => $page
@@ -88,6 +89,7 @@ describe('GET /products query string', function () {
         $make = fn (string $name, Manufacturer $manufacturer, Material $material, string $colour, string $size, float $price) => Product::factory()
             ->for($manufacturer)
             ->for($material)
+            ->inStock()
             ->create(compact('name', 'colour', 'size', 'price'));
 
         $make('Alpine Jacket', $this->acme, $this->wool, 'navy', 'L', 90);
@@ -148,6 +150,7 @@ describe('GET /products/{product}', function () {
                 ->component('ProductView')
                 ->where('product.id', $product->id)
                 ->where('product.name', $product->name)
+                ->where('product.weight', $product->weight)
                 ->where('product.manufacturer.name', $product->manufacturer->name)
                 ->where('product.material.name', $product->material->name));
     });

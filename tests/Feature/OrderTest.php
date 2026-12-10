@@ -5,16 +5,21 @@ use App\Models\Material;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\User;
+use Illuminate\Database\QueryException;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
+    // Only logged-in accounts can check out; see GuestCheckoutTest for guests.
+    $this->customer = asCustomer();
+
     // One shared material for both products.
     $this->material = Material::factory()->create(['name' => 'Wool']);
     $this->acme = Manufacturer::factory()->create(['name' => 'Acme']);
 
-    $this->jacket = Product::factory()->for($this->acme)->for($this->material)
+    $this->jacket = Product::factory()->for($this->acme)->for($this->material)->inStock(50)
         ->create(['name' => 'Alpine Jacket', 'colour' => 'navy', 'size' => 'L', 'price' => 12.40]);
-    $this->shirt = Product::factory()->for($this->acme)->for($this->material)
+    $this->shirt = Product::factory()->for($this->acme)->for($this->material)->inStock(50)
         ->create(['name' => 'Breezy Shirt', 'colour' => 'white', 'size' => 'M', 'price' => 0.10]);
 
     $this->address = [
@@ -49,11 +54,10 @@ describe('POST /orders', function () {
 
         expect($order->reference)->toStartWith('ORD-')
             ->and($order->only(array_keys($this->address)))->toBe($this->address)
-            ->and($order->status)->toBe('placed')
+            ->and($order->status)->toBe('paid')
+            ->and($order->paid_at)->not->toBeNull()
             ->and($order->subtotal)->toBe('25.10') // 2 × 12.40 + 3 × 0.10, added up in pence
             ->and($order->total)->toBe('25.10')
-            ->and($order->shipping)->toBe('0.00')
-            ->and($order->discount)->toBe('0.00')
             ->and($order->currency)->toBe('GBP')
             ->and($order->item_count)->toBe(5)
             ->and($order->line_count)->toBe(2)
@@ -148,14 +152,18 @@ describe('POST /orders', function () {
         $this->post("/cart/{$this->jacket->id}");
         $this->post('/orders', $this->address);
 
-        $this->jacket->update(['name' => 'Renamed Jacket', 'price' => 99]);
-        expect(OrderItem::sole())->product_name->toBe('Alpine Jacket')->unit_price->toBe('12.40');
+        $weight = $this->jacket->weight;
+
+        $this->jacket->update(['name' => 'Renamed Jacket', 'price' => 99, 'weight' => $weight + 500]);
+        expect(OrderItem::sole())->product_name->toBe('Alpine Jacket')->unit_price->toBe('12.40')
+            ->weight->toBe($weight); // packing weighs the garment as bought
 
         $this->jacket->delete();
         expect(OrderItem::sole())
             ->product_id->toBeNull()
             ->product_name->toBe('Alpine Jacket')
-            ->line_total->toBe('12.40');
+            ->line_total->toBe('12.40')
+            ->weight->toBe($weight);
     });
 });
 
@@ -180,11 +188,56 @@ describe('GET /orders/{reference}', function () {
                     ->etc()));
     });
 
+    test('belongs to the account that placed it', function () {
+        $this->post("/cart/{$this->jacket->id}");
+        $this->post('/orders', $this->address);
+
+        expect(Order::sole()->user->is($this->customer))->toBeTrue();
+    });
+
+    test('is hidden from other customers', function () {
+        $order = Order::factory()->create();
+
+        // 404, not 403: a reference doesn't confirm that someone else's order exists.
+        $this->get("/orders/{$order->reference}")->assertNotFound();
+    });
+
+    test('admins can see any receipt', function () {
+        $order = Order::factory()->create();
+        asAdmin();
+
+        $this->get("/orders/{$order->reference}")->assertOk();
+    });
+
+    test('guests are sent to log in', function () {
+        $order = Order::factory()->create();
+        auth()->logout();
+
+        $this->get("/orders/{$order->reference}")->assertRedirect('/login');
+    });
+
     test('orders are found by reference, not by id', function () {
         $order = Order::factory()->create();
 
         $this->get("/orders/{$order->id}")->assertNotFound();
         $this->get('/orders/ORD-UNKNOWN')->assertNotFound();
+    });
+});
+
+describe('order history', function () {
+    test('an account with orders cannot be deleted', function () {
+        $order = Order::factory()->create();
+
+        expect(fn () => $order->user->delete())->toThrow(QueryException::class);
+        expect($order->fresh())->not->toBeNull();
+    });
+
+    test('an account without orders can be deleted', function () {
+        $user = User::factory()->create();
+
+        $user->delete();
+
+        expect(User::find($user->id))->toBeNull();
     });
 });
 

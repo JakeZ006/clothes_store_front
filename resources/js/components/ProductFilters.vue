@@ -1,6 +1,7 @@
 <script setup>
 import { router } from '@inertiajs/vue3';
 import { onBeforeUnmount, ref } from 'vue';
+import ColourFilter from '@/components/products/ColourFilter.vue';
 import productRoutes from '@/routes/products';
 
 const props = defineProps({
@@ -19,9 +20,8 @@ const selectedMaterial = ref(props.filters.material ?? '');
 // Price slider position, shown next to it as you drag. Starts at the applied filter, or the top price.
 const priceLimit = ref(Number(props.filters.max_price ?? props.maxPrice));
 
-// Colour dropdown: native <select> options can't show swatches, so it's a <details> list of radio buttons.
+// '' for all colours.
 const selectedColour = ref(props.filters.colour ?? '');
-const colourMenu = ref(null);
 
 // How long the slider has to rest before its value is applied, so dragging sends one request, not dozens.
 const SLIDER_DELAY_MS = 100;
@@ -68,12 +68,6 @@ function applySliderSoon() {
 
 onBeforeUnmount(() => clearTimeout(sliderTimer));
 
-// Close the list once a colour is picked, and apply it.
-function pickColour() {
-    colourMenu.value.open = false;
-    applyFilters();
-}
-
 // Clear every filter and the search.
 function showAll() {
     selectedManufacturer.value = '';
@@ -86,11 +80,11 @@ function showAll() {
 
 <template>
     <!-- Filters apply as they change: no Apply button. Enter doesn't trigger a full-page submit either. -->
-    <form class="filters" @submit.prevent="applyFilters()">
+    <form class="panel filters" @submit.prevent="applyFilters()">
         <label class="filter">
             <select
                 v-model="selectedManufacturer"
-                class="field filter-select"
+                class="field select"
                 name="manufacturer"
                 aria-label="Manufacturer"
                 @change="applyFilters()"
@@ -107,62 +101,17 @@ function showAll() {
         </label>
 
         <div class="filter">
-            <details ref="colourMenu" class="colour-dropdown">
-                <summary
-                    class="field filter-select colour-summary"
-                    aria-label="Colour"
-                >
-                    <span class="colour-label">
-                        <span
-                            v-if="selectedColour"
-                            class="swatch"
-                            :style="{ backgroundColor: selectedColour }"
-                        ></span>
-                        {{ selectedColour || 'All colours' }}
-                    </span>
-                </summary>
-
-                <div class="colour-menu">
-                    <label class="colour-option">
-                        <input
-                            v-model="selectedColour"
-                            class="sr-only"
-                            type="radio"
-                            name="colour"
-                            value=""
-                            @change="pickColour"
-                        />
-                        <span class="colour-label">All colours</span>
-                    </label>
-                    <label
-                        v-for="colour in colours"
-                        :key="colour"
-                        class="colour-option"
-                    >
-                        <input
-                            v-model="selectedColour"
-                            class="sr-only"
-                            type="radio"
-                            name="colour"
-                            :value="colour"
-                            @change="pickColour"
-                        />
-                        <span class="colour-label">
-                            <span
-                                class="swatch"
-                                :style="{ backgroundColor: colour }"
-                            ></span>
-                            {{ colour }}
-                        </span>
-                    </label>
-                </div>
-            </details>
+            <ColourFilter
+                v-model="selectedColour"
+                :colours="colours"
+                @pick="applyFilters()"
+            />
         </div>
 
         <label class="filter">
             <select
                 v-model="selectedMaterial"
-                class="field filter-select"
+                class="field select"
                 name="material"
                 aria-label="Material"
                 @change="applyFilters()"
@@ -198,7 +147,7 @@ function showAll() {
         </label>
 
         <div class="filter-actions">
-            <button class="btn btn-outline" type="button" @click="showAll">
+            <button class="btn btn-ghost" type="button" @click="showAll">
                 Reset filters
             </button>
         </div>
@@ -211,10 +160,7 @@ function showAll() {
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 12px 16px;
-    padding: 4px 16px 16px 16px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-muted);
+    padding: 8px 16px 14px;
 }
 .filter {
     display: flex;
@@ -223,79 +169,71 @@ function showAll() {
     min-width: 160px;
     flex: 1 1 160px;
 }
-.filter-select {
-    padding: 0 36px 0 12px;
-    background-color: var(--color-surface);
-    /* Custom arrow so the dropdown matches the rest of the UI. */
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 16px;
-    cursor: pointer;
-}
-/* ---------- Colour dropdown ---------- */
-.colour-dropdown {
-    position: relative;
-}
-.colour-summary {
-    display: flex;
-    align-items: center;
-    list-style: none;
-}
-/* Hide the default disclosure triangle; the shared dropdown arrow is used instead. */
-.colour-summary::-webkit-details-marker {
-    display: none;
-}
-.colour-dropdown[open] .colour-summary {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
-}
-.colour-menu {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    right: 0;
-    z-index: 20;
-    max-height: 280px;
-    overflow-y: auto;
-    padding: 4px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-control);
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-card-hover);
-}
-.colour-option {
-    display: flex;
-    align-items: center;
-    padding: 8px 10px;
-    border-radius: var(--radius-control);
-    cursor: pointer;
-}
-.colour-option:hover,
-.colour-option:has(input:focus-visible) {
-    background-color: var(--color-surface-hover);
-}
-.colour-option:has(input:checked) {
-    background-color: var(--color-accent-soft);
-    color: var(--color-accent);
-    font-weight: 600;
-}
 .price-filter {
     flex: 2 1 220px;
 }
+/* Our own track and thumb, so the slider matches the rest of the form. */
 .price-slider {
+    --fill: calc(100% * v-bind(priceLimit) / v-bind(maxPrice));
     width: 100%;
     height: 40px;
-    accent-color: var(--color-accent);
+    background: transparent;
+    appearance: none;
     cursor: pointer;
+}
+.price-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(
+        to right,
+        var(--color-accent) var(--fill),
+        var(--color-border-strong) var(--fill)
+    );
+}
+.price-slider::-moz-range-track {
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+}
+.price-slider::-moz-range-progress {
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+}
+.price-slider::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    appearance: none;
+    transition: transform 0.15s;
+}
+.price-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+.price-slider:active::-webkit-slider-thumb {
+    transform: scale(1.15);
 }
 .price-range {
     display: flex;
     justify-content: space-between;
     margin-top: -10px;
     font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-subtle);
+}
+/* The chosen limit, on the right. */
+.price-range > :last-child {
+    font-weight: 600;
+    color: var(--color-text);
 }
 .filter-actions {
     display: flex;

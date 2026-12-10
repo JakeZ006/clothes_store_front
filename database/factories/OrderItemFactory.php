@@ -62,6 +62,7 @@ class OrderItemFactory extends Factory
             'material_name' => $product->material->name,
             'colour' => $product->colour,
             'size' => $product->size,
+            'weight' => $product->weight,
             'unit_price' => $product->price,
             'quantity' => $quantity,
             'line_total' => number_format((float) $product->price * $quantity, 2, '.', ''),

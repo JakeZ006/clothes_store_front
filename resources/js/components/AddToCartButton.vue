@@ -93,7 +93,9 @@ function addToCart() {
     height: 34px;
     padding: 0 12px;
     font-size: 0.875rem;
-    transition: background-color 0.2s;
+    transition:
+        background-color 0.2s,
+        box-shadow 0.2s;
 }
 .cart-button svg {
     width: 16px;
@@ -123,6 +125,7 @@ function addToCart() {
 .cart-button.added,
 .cart-button.added:hover {
     background-color: var(--color-success);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
     animation:
         pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
         ripple 0.6s ease-out;

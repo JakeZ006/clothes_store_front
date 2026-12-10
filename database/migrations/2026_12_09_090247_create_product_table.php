@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('colour');
             $table->string('size');
+            $table->unsignedInteger('weight');
             $table->float('price');
         });
     }

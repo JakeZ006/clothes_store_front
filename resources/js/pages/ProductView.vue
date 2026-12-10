@@ -3,6 +3,9 @@ import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AddToCartButton from '@/components/AddToCartButton.vue';
 import AppHeader from '@/components/AppHeader.vue';
+import GarmentArt from '@/components/products/GarmentArt.vue';
+import QuantityStepper from '@/components/QuantityStepper.vue';
+import StockLabel from '@/components/StockLabel.vue';
 import productRoutes from '@/routes/products';
 
 defineProps({
@@ -31,10 +34,8 @@ const quantity = ref(1);
         </nav>
 
         <article class="product">
-            <div
-                class="product-image"
-                :style="{ backgroundColor: product.colour }"
-            >
+            <div class="product-image">
+                <GarmentArt :name="product.name" :colour="product.colour" />
                 <span class="badge size-badge">{{ product.size }}</span>
             </div>
 
@@ -43,32 +44,11 @@ const quantity = ref(1);
                     {{ product.manufacturer.name }}
                 </p>
                 <h1 class="name">{{ product.name }}</h1>
-                <p class="price">£{{ product.price }}</p>
+                <p class="price numeric">£{{ product.price }}</p>
+                <StockLabel :quantity="product.available_quantity" />
 
                 <div class="buy">
-                    <div class="stepper" role="group" aria-label="Quantity">
-                        <button
-                            type="button"
-                            class="step"
-                            aria-label="Decrease quantity"
-                            :disabled="quantity <= 1"
-                            @click="quantity--"
-                        >
-                            −
-                        </button>
-                        <span class="step-value" aria-live="polite">{{
-                            quantity
-                        }}</span>
-                        <button
-                            type="button"
-                            class="step"
-                            aria-label="Increase quantity"
-                            :disabled="quantity >= 99"
-                            @click="quantity++"
-                        >
-                            +
-                        </button>
-                    </div>
+                    <QuantityStepper v-model="quantity" size="large" />
 
                     <AddToCartButton
                         :product-id="product.id"
@@ -113,21 +93,6 @@ const quantity = ref(1);
 </template>
 
 <style scoped>
-/* ---------- Breadcrumb ---------- */
-.breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 16px;
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-}
-.breadcrumb-current {
-    color: var(--color-text);
-    font-weight: 600;
-}
-
 /* ---------- Product ---------- */
 .product {
     display: grid;
@@ -138,8 +103,10 @@ const quantity = ref(1);
 .product-image {
     position: relative;
     aspect-ratio: 1;
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
 }
 /* Larger versions of the shared badge, label and swatch for this page. */
 .size-badge {
@@ -167,11 +134,14 @@ const quantity = ref(1);
 .name {
     font-size: 2rem;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
 }
 .price {
-    font-size: 1.5rem;
-    font-weight: 700;
+    margin: 4px 0;
+    font-size: 1.625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
 }
 /* Quantity selector and Add to cart button side by side. */
 .buy {
@@ -180,41 +150,19 @@ const quantity = ref(1);
     gap: 12px;
     margin-top: 8px;
 }
-.stepper {
-    display: inline-flex;
-    align-items: center;
-    height: 48px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-control);
-}
-.step {
-    width: 44px;
-    height: 100%;
-    font-size: 1.25rem;
-    cursor: pointer;
-}
-.step:hover:not(:disabled) {
-    background-color: var(--color-surface-hover);
-}
-.step:disabled {
-    color: var(--color-text-subtle);
-    cursor: not-allowed;
-}
-.step-value {
-    min-width: 32px;
-    font-weight: 600;
-    text-align: center;
-}
 .attributes {
     margin-top: 16px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     overflow: hidden;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-xs);
 }
 .attribute {
     display: grid;
     grid-template-columns: 140px 1fr;
     padding: 12px 16px;
+    font-size: 0.9375rem;
 }
 .attribute + .attribute {
     border-top: 1px solid var(--color-border);

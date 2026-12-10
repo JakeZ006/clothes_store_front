@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -22,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string $material_name
  * @property string $colour
  * @property string $size
+ * @property int|null $weight Grams per unit, as bought. Null only on old lines whose product is gone.
  * @property numeric-string $unit_price
  * @property int $quantity
  * @property numeric-string $line_total
@@ -30,7 +32,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'product_id', 'product_name', 'manufacturer_id', 'manufacturer_name', 'material_id', 'material_name',
-    'colour', 'size', 'unit_price', 'quantity', 'line_total',
+    'colour', 'size', 'weight', 'unit_price', 'quantity', 'line_total',
 ])]
 class OrderItem extends Model
 {
@@ -45,6 +47,23 @@ class OrderItem extends Model
     protected $table = 'order_items';
 
     /**
+     * Every new order item makes one unit per quantity, however it's created
+     * (checkout, factories, seeders or tests).
+     */
+    protected static function booted(): void
+    {
+        static::created(function (OrderItem $item) {
+            $units = array_fill(0, $item->quantity, [
+                'order_id' => $item->order_id,
+                'product_id' => $item->product_id,
+                'status' => Unit::WAITING,
+            ]);
+
+            $item->units()->createMany($units);
+        });
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -55,6 +74,7 @@ class OrderItem extends Model
             'unit_price' => 'decimal:2',
             'line_total' => 'decimal:2',
             'quantity' => 'integer',
+            'weight' => 'integer',
         ];
     }
 
@@ -74,6 +94,16 @@ class OrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /**
+     * The physical garments for this line: one per unit of quantity.
+     *
+     * @return HasMany<Unit, $this>
+     */
+    public function units(): HasMany
+    {
+        return $this->hasMany(Unit::class);
     }
 
     /**

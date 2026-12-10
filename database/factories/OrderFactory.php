@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\Cart;
 use Faker\Factory as FakerFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -47,9 +48,10 @@ class OrderFactory extends Factory
         $city = fake()->randomElement(array_keys(self::CITIES));
 
         return [
-            // Set here too, as the Order model's creating hook doesn't run under WithoutModelEvents (DatabaseSeeder).
+            // Set here too, so it's there even if model events are switched off.
             'reference' => 'ORD-'.Str::ulid(),
-            'status' => 'placed',
+            'status' => Order::STATUS_PAID,
+            'user_id' => User::factory(),
             'session_id' => fake()->sha1(),
             'customer_name' => $uk->name(),
             'email' => fake()->safeEmail(),
@@ -62,31 +64,38 @@ class OrderFactory extends Factory
             'country' => 'GB',
             'currency' => 'GBP',
             'subtotal' => '0.00',
-            'shipping' => '0.00',
-            'discount' => '0.00',
             'total' => '0.00',
             'item_count' => 0,
             'line_count' => 0,
             'device_type' => fake()->randomElement(['desktop', 'desktop', 'mobile', 'mobile', 'mobile', 'tablet']),
             'user_agent' => fake()->userAgent(),
             'placed_at' => $placedAt,
+            'paid_at' => $placedAt, // paid at checkout, like a real order
             'created_at' => $placedAt,
             'updated_at' => $placedAt,
         ];
     }
 
     /**
+     * Percentage of random orders that are a single product bought once.
+     */
+    private const SINGLE_ITEM_CHANCE = 40;
+
+    /**
      * Add 1–4 existing products (or the given number) and fill in the order's totals.
+     *
+     * Without a line count, SINGLE_ITEM_CHANCE% of orders hold exactly one item.
      */
     public function withItems(?int $lines = null): static
     {
         return $this->afterCreating(function (Order $order) use ($lines) {
-            $products = Product::inRandomOrder()->limit($lines ?? fake()->numberBetween(1, 4))->get();
+            $singleItem = $lines === null && fake()->boolean(self::SINGLE_ITEM_CHANCE);
+            $products = Product::inRandomOrder()->limit($singleItem ? 1 : ($lines ?? fake()->numberBetween(1, 4)))->get();
 
             foreach ($products as $product) {
                 OrderItem::factory()
                     ->for($order)
-                    ->forProduct($product, fake()->numberBetween(1, 3))
+                    ->forProduct($product, $singleItem ? 1 : fake()->numberBetween(1, 3))
                     ->create(['created_at' => $order->placed_at, 'updated_at' => $order->placed_at]);
             }
 

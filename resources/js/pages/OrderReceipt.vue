@@ -2,6 +2,8 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppHeader from '@/components/AppHeader.vue';
+import OrderLines from '@/components/orders/OrderLines.vue';
+import OrderSummary from '@/components/orders/OrderSummary.vue';
 import productRoutes from '@/routes/products';
 
 const props = defineProps({
@@ -37,7 +39,20 @@ const addressLines = computed(() =>
     ].filter(Boolean),
 );
 
-const isZero = (amount) => Number(amount) === 0;
+// The product may have been deleted since, leaving the line without a link.
+const lines = computed(() =>
+    props.order.items.map((item) => ({
+        key: item.id,
+        href: item.product_id ? productRoutes.show.url(item.product_id) : null,
+        manufacturer: item.manufacturer_name,
+        name: item.product_name,
+        colour: item.colour,
+        size: item.size,
+        detail: `${item.quantity} × £${item.unit_price}`,
+        total: item.line_total,
+        item,
+    })),
+);
 
 function print() {
     window.print();
@@ -62,7 +77,7 @@ function print() {
                     <path d="m5 12.5 4.5 4.5L19 7.5" />
                 </svg>
             </div>
-            <h1 class="heading">Thank you, {{ order.customer_name }}</h1>
+            <h1 class="page-title">Thank you, {{ order.customer_name }}</h1>
             <p class="subheading">
                 Your order has been placed. A copy of this receipt is below.
             </p>
@@ -85,79 +100,24 @@ function print() {
 
         <div class="receipt-body">
             <section class="items" aria-labelledby="items-heading">
-                <h2 id="items-heading" class="section-heading">Items</h2>
-
-                <ul class="lines">
-                    <li v-for="item in order.items" :key="item.id" class="line">
-                        <span
-                            class="line-image"
-                            :style="{ backgroundColor: item.colour }"
-                            aria-hidden="true"
-                        ></span>
-
-                        <div class="line-info">
-                            <p class="eyebrow">{{ item.manufacturer_name }}</p>
-                            <Link
-                                v-if="item.product_id"
-                                :href="productRoutes.show.url(item.product_id)"
-                                class="line-name accent-link"
-                                >{{ item.product_name }}</Link
-                            >
-                            <p v-else class="line-name">
-                                {{ item.product_name }}
-                            </p>
-                            <p class="line-meta">
-                                <span class="colour-label">
-                                    <span
-                                        class="swatch"
-                                        :style="{
-                                            backgroundColor: item.colour,
-                                        }"
-                                    ></span>
-                                    {{ item.colour }}
-                                </span>
-                                · Size {{ item.size }} · {{ item.quantity }} ×
-                                £{{ item.unit_price }}
-                            </p>
-                        </div>
-
-                        <p class="line-total">£{{ item.line_total }}</p>
-                    </li>
-                </ul>
+                <h2 id="items-heading" class="section-title">Items</h2>
+                <OrderLines :lines="lines" />
             </section>
 
             <aside class="side">
-                <section class="card" aria-labelledby="summary-heading">
-                    <h2 id="summary-heading" class="section-heading">
-                        Summary
-                    </h2>
-                    <p class="summary-row">
-                        <span>Items ({{ order.item_count }})</span>
-                        <span>£{{ order.subtotal }}</span>
-                    </p>
-                    <p class="summary-row">
-                        <span>Shipping</span>
-                        <span>{{
-                            isZero(order.shipping)
-                                ? 'Free'
-                                : `£${order.shipping}`
-                        }}</span>
-                    </p>
-                    <p v-if="!isZero(order.discount)" class="summary-row">
-                        <span>Discount</span>
-                        <span>−£{{ order.discount }}</span>
-                    </p>
-                    <p class="summary-row summary-total">
-                        <span>Total</span>
-                        <span>£{{ order.total }}</span>
-                    </p>
-                    <p class="summary-note">
-                        Proof of concept: no payment was taken.
-                    </p>
-                </section>
+                <OrderSummary
+                    heading="Summary"
+                    :items-label="`Items (${order.item_count})`"
+                    :items-value="`£${order.subtotal}`"
+                    :total="order.total"
+                    note="Proof of concept: no payment was taken."
+                />
 
-                <section class="card" aria-labelledby="address-heading">
-                    <h2 id="address-heading" class="section-heading">
+                <section
+                    class="card panel panel-muted"
+                    aria-labelledby="address-heading"
+                >
+                    <h2 id="address-heading" class="section-title">
                         Delivering to
                     </h2>
                     <address class="address">
@@ -174,12 +134,12 @@ function print() {
                 <div class="actions">
                     <Link
                         :href="productRoutes.index.url()"
-                        class="btn btn-primary"
+                        class="btn btn-primary btn-block"
                         >Continue shopping</Link
                     >
                     <button
                         type="button"
-                        class="btn btn-outline"
+                        class="btn btn-outline btn-block"
                         @click="print"
                     >
                         Print receipt
@@ -212,10 +172,6 @@ function print() {
     width: 26px;
     height: 26px;
 }
-.heading {
-    font-size: 1.75rem;
-    font-weight: 700;
-}
 .subheading {
     color: var(--color-text-secondary);
 }
@@ -244,43 +200,6 @@ function print() {
     align-items: start;
     gap: 32px;
 }
-.section-heading {
-    margin-bottom: 12px;
-    font-size: 1.125rem;
-    font-weight: 700;
-}
-.lines {
-    border-top: 1px solid var(--color-border);
-}
-.line {
-    display: grid;
-    grid-template-columns: 64px 1fr auto;
-    align-items: center;
-    column-gap: 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--color-border);
-}
-.line-image {
-    aspect-ratio: 1;
-    border: 1px solid var(--color-border-swatch);
-    border-radius: var(--radius-control);
-}
-.line-info {
-    min-width: 0;
-}
-.line-name {
-    font-weight: 600;
-}
-.line-meta {
-    margin-top: 2px;
-    font-size: 0.875rem;
-    color: var(--color-text-secondary);
-}
-.line-total {
-    font-weight: 700;
-    text-align: right;
-}
-
 .side {
     display: flex;
     flex-direction: column;
@@ -290,27 +209,9 @@ function print() {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 20px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-muted);
 }
-.card .section-heading {
+.card .section-title {
     margin-bottom: 2px;
-}
-.summary-row {
-    display: flex;
-    justify-content: space-between;
-}
-.summary-total {
-    padding-top: 10px;
-    border-top: 1px solid var(--color-border);
-    font-size: 1.125rem;
-    font-weight: 700;
-}
-.summary-note {
-    font-size: 0.8125rem;
-    color: var(--color-text-muted);
 }
 .address {
     display: flex;
@@ -326,9 +227,6 @@ function print() {
     display: flex;
     flex-direction: column;
     gap: 8px;
-}
-.actions .btn {
-    justify-content: center;
 }
 
 @media (max-width: 800px) {

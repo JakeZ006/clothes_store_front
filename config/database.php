@@ -42,7 +42,12 @@ return [
             'busy_timeout' => 5000,
             'journal_mode' => 'wal',
             'synchronous' => 'normal',
-            'transaction_mode' => 'DEFERRED',
+            // IMMEDIATE: a transaction takes the write lock when it starts, so two at once queue
+            // (for up to busy_timeout) instead of the second failing with "database is locked"
+            // when it reaches its first write. Every write in the app goes through a transaction
+            // (picking, scanning, packing), so the stations never error when used at the same
+            // moment: see tests/Feature/StationConcurrencyTest.php.
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [

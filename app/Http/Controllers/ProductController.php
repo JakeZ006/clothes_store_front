@@ -19,7 +19,11 @@ class ProductController extends Controller
      */
     public function index(Request $request, SearchLogger $searchLogger): Response
     {
+        // Only products a customer can buy: shelf stock minus units ordered but not yet picked.
+        // Sold-out ones are left off the list (their page still works).
         $products = Product::with(['manufacturer', 'material'])
+            ->available()
+            ->withAvailableQuantity()
             ->when($request->filled('search'), fn ($query) => $query->search($request->string('search')->toString()))
             ->when($request->filled('manufacturer'), fn ($query) => $query->where('manufacturer_id', $request->integer('manufacturer')))
             ->when($request->filled('material'), fn ($query) => $query->where('material_id', $request->integer('material')))
@@ -34,11 +38,12 @@ class ProductController extends Controller
         return Inertia::render('ProductList', [
             'products' => $products,
 
-            // Options for the filter dropdowns and price slider.
+            // Options for the filter dropdowns and price slider. Colours and the price range come
+            // from products customers can buy, so they never lead to a list of hidden products.
             'manufacturers' => Manufacturer::orderBy('name')->get(['id', 'name']),
             'materials' => Material::orderBy('name')->get(['id', 'name']),
-            'colours' => Product::distinct()->orderBy('colour')->pluck('colour'),
-            'maxPrice' => (int) ceil((float) Product::max('price')),
+            'colours' => Product::available()->distinct()->orderBy('colour')->pluck('colour'),
+            'maxPrice' => (int) ceil((float) Product::available()->max('price')),
 
             // The filters currently applied, so the form can show them as selected.
             'filters' => $request->only(['search', 'manufacturer', 'material', 'colour', 'max_price']),
@@ -70,6 +75,7 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'colour' => ['required', 'string', 'max:255'],
             'size' => ['required', 'string', 'max:255'],
+            'weight' => ['required', 'integer', 'min:1', 'max:4294967295'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'manufacturer_id' => ['nullable', 'required_without:manufacturer_name', 'prohibits:manufacturer_name', 'integer', 'exists:manufacturer,id'],
             'manufacturer_name' => ['nullable', 'required_without:manufacturer_id', 'string', 'max:255'],
@@ -82,6 +88,7 @@ class ProductController extends Controller
             'colour' => $validated['colour'],
             'size' => $validated['size'],
             'price' => $validated['price'],
+            'weight' => $validated['weight'],
             // A new name that matches an existing one reuses it rather than making a duplicate.
             'manufacturer_id' => $validated['manufacturer_id']
                 ?? Manufacturer::firstOrCreate(['name' => $validated['manufacturer_name']])->id,
@@ -97,8 +104,11 @@ class ProductController extends Controller
      */
     public function show(Product $product): Response
     {
+        // Customers see what they can buy: shelf stock minus what's already ordered.
         return Inertia::render('ProductView', [
-            'product' => $product->load(['manufacturer', 'material']),
+            'product' => Product::with(['manufacturer', 'material'])
+                ->withAvailableQuantity()
+                ->findOrFail($product->id),
         ]);
     }
 }

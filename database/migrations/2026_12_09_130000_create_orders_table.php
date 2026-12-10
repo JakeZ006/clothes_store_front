@@ -17,9 +17,12 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->string('reference')->unique(); // e.g. ORD-01JF…, used in the receipt URL
-            $table->string('status')->default('placed')->index();
+            // paid → picking → consolidated → packed → dispatched; or cancelled / failed. See Order::STATUS_*.
+            $table->string('status')->default('paid')->index();
 
-            // Customer.
+            // Customer. Every order belongs to an account: guests can't check out. An account with orders
+            // can't be deleted, so order history (and what was sold) is never lost with it.
+            $table->foreignId('user_id')->constrained()->restrictOnDelete();
             $table->string('session_id')->nullable()->index(); // groups orders from the same browser
             $table->string('customer_name');
             $table->string('email')->index();
@@ -36,8 +39,6 @@ return new class extends Migration
             // Money, stored exactly like product.price.
             $table->char('currency', 3)->default('GBP');
             $table->decimal('subtotal', 10, 2);
-            $table->decimal('shipping', 10, 2)->default(0);
-            $table->decimal('discount', 10, 2)->default(0);
             $table->decimal('total', 10, 2);
 
             // Basket shape.
@@ -49,6 +50,9 @@ return new class extends Migration
             $table->text('user_agent')->nullable();
 
             $table->timestamp('placed_at')->index();
+            // When payment was taken. The factory picks orders oldest-paid first. No payment is taken in
+            // this proof of concept, so it's set at checkout, the same moment as placed_at.
+            $table->timestamp('paid_at')->nullable()->index();
             $table->timestamps();
         });
     }

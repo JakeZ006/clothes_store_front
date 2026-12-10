@@ -23,8 +23,8 @@ defineProps({
     <main class="page">
         <div class="list-heading">
             <div class="heading-row">
-                <h1 class="title">All products</h1>
-                <p class="count">{{ products.length }} products</p>
+                <h1 class="page-title">All products</h1>
+                <p class="pill">{{ products.length }} products</p>
             </div>
 
             <ProductFilters
@@ -36,7 +36,19 @@ defineProps({
             />
         </div>
 
-        <div v-if="!products.length" class="empty">
+        <div v-if="!products.length" class="empty-state">
+            <svg
+                class="empty-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                aria-hidden="true"
+            >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5M8.5 11h5" />
+            </svg>
             <p class="empty-title">No products match these filters</p>
             <p>
                 Try changing the filters, or
@@ -66,23 +78,17 @@ defineProps({
 }
 .heading-row {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
 }
-.title {
-    font-size: 1.5rem;
-    font-weight: 600;
-}
-.count {
-    color: var(--color-text-muted);
-}
 
 /* ---------- No results ---------- */
-.empty {
-    padding: 64px 16px;
-    text-align: center;
-    color: var(--color-text-muted);
+.empty-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 12px;
+    color: var(--color-text-subtle);
 }
 .empty-title {
     margin-bottom: 4px;
@@ -98,6 +104,6 @@ defineProps({
 .list-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 16px;
+    gap: 20px;
 }
 </style>

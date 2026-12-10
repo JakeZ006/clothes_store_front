@@ -26,11 +26,19 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'cart' => fn () => app(Cart::class)->summary(),
-            // Whether to show the Admin menu; the admin routes check the same thing in RestrictToAdminIps.
-            'isAdmin' => RestrictToAdminIps::allows($request),
+            // The logged-in account, or null for a guest. Guests can fill a cart but not check out.
+            'auth' => [
+                'user' => $user ? $user->only(['id', 'name', 'email', 'role']) : null,
+            ],
+            // Which staff links to show. The routes check the same things: role and an allowed IP.
+            // isStaff: pickers and admins (picking). isAdmin: admins only (products, analytics, accounts).
+            'isStaff' => (bool) $user?->isStaff() && RestrictToAdminIps::allows($request),
+            'isAdmin' => (bool) $user?->isAdmin() && RestrictToAdminIps::allows($request),
         ];
     }
 }

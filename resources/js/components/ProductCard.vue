@@ -1,6 +1,8 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import AddToCartButton from '@/components/AddToCartButton.vue';
+import GarmentArt from '@/components/products/GarmentArt.vue';
+import StockLabel from '@/components/StockLabel.vue';
 import productRoutes from '@/routes/products';
 
 defineProps({
@@ -11,10 +13,12 @@ defineProps({
 <template>
     <article class="item-box">
         <Link :href="productRoutes.show.url(product.id)" class="item-link">
-            <div
-                class="item-image"
-                :style="{ backgroundColor: product.colour }"
-            >
+            <div class="item-image">
+                <GarmentArt
+                    class="item-art"
+                    :name="product.name"
+                    :colour="product.colour"
+                />
                 <span class="badge">{{ product.size }}</span>
             </div>
 
@@ -33,11 +37,12 @@ defineProps({
                     <span class="separator" aria-hidden="true">·</span>
                     <span>{{ product.material.name }}</span>
                 </div>
+                <StockLabel :quantity="product.available_quantity" />
             </div>
         </Link>
 
         <div class="card-bottom">
-            <p class="price">£{{ product.price }}</p>
+            <p class="price numeric">£{{ product.price }}</p>
             <AddToCartButton :product-id="product.id" />
         </div>
     </article>
@@ -51,13 +56,16 @@ defineProps({
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
     transition:
-        box-shadow 0.15s,
-        transform 0.15s;
+        box-shadow 0.25s,
+        border-color 0.25s,
+        transform 0.25s;
 }
 .item-box:hover {
-    transform: translateY(-2px);
+    border-color: var(--color-border-strong);
     box-shadow: var(--shadow-card-hover);
+    transform: translateY(-3px);
 }
 .item-link {
     display: flex;
@@ -67,13 +75,21 @@ defineProps({
 .item-image {
     position: relative;
     aspect-ratio: 1;
+    overflow: hidden;
     border-bottom: 1px solid var(--color-border);
+}
+/* The drawing eases in slightly on hover, rather than the whole card jumping. */
+.item-art {
+    transition: transform 0.35s ease;
+}
+.item-box:hover .item-art {
+    transform: scale(1.04);
 }
 .item-info {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 12px 14px 0;
+    padding: 14px 16px 0;
 }
 .name {
     font-size: 1rem;
@@ -97,10 +113,11 @@ defineProps({
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 12px 14px 14px;
+    padding: 14px 16px 16px;
 }
 .price {
     font-size: 1.125rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
 }
 </style>

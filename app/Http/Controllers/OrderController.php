@@ -36,10 +36,16 @@ class OrderController extends Controller
     }
 
     /**
-     * Show an order's receipt.
+     * Show an order's receipt: to the customer who placed it, or to an admin. Pickers can't see
+     * other people's orders.
      */
-    public function show(Order $order): Response
+    public function show(Request $request, Order $order): Response
     {
+        $user = $request->user();
+
+        // 404 rather than 403, so a reference doesn't confirm that someone else's order exists.
+        abort_unless($user->id === $order->user_id || $user->isAdmin(), 404);
+
         return Inertia::render('OrderReceipt', [
             'order' => $order->load('items'),
         ]);

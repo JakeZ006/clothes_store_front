@@ -3,7 +3,11 @@
 use App\Models\Manufacturer;
 use App\Models\Material;
 use App\Models\Product;
+use App\Models\Stock;
 use Inertia\Testing\AssertableInertia as Assert;
+
+// Adding products is an admin page: admins only, from an allowed IP. See AdminAccessTest for everyone else.
+beforeEach(fn () => asAdmin());
 
 describe('GET /products/create', function () {
     test('renders the add products page with sorted options', function () {
@@ -45,6 +49,7 @@ describe('POST /products', function () {
             'colour' => 'navy',
             'size' => 'L',
             'price' => '12.4',
+            'weight' => 350,
             'manufacturer_id' => $this->manufacturer->id,
             'material_id' => $this->material->id,
         ];
@@ -61,6 +66,7 @@ describe('POST /products', function () {
             ->colour->toBe('navy')
             ->size->toBe('L')
             ->price->toBe('12.40')
+            ->weight->toBe(350)
             ->manufacturer_id->toBe($this->manufacturer->id)
             ->material_id->toBe($this->material->id);
     });
@@ -98,14 +104,20 @@ describe('POST /products', function () {
             ->and(Material::count())->toBe(1);
     });
 
-    test('the new product shows up in the product list', function () {
+    test('the new product shows up in the product list once it has stock', function () {
         $this->post('/products', $this->valid);
+
+        // A new product has no stock yet, so it isn't listed.
+        $this->get('/products')->assertInertia(fn (Assert $page) => $page->has('products', 0));
+
+        Stock::factory()->for(Product::sole())->create(['quantity' => 4]);
 
         $this->get('/products')
             ->assertInertia(fn (Assert $page) => $page
                 ->has('products', 1)
                 ->where('products.0.name', 'Alpine Jacket')
-                ->where('products.0.price', '12.40'));
+                ->where('products.0.price', '12.40')
+                ->where('products.0.available_quantity', 4));
     });
 
     test('invalid input is rejected and nothing is created', function (array $overrides, array|string $errors) {
@@ -127,6 +139,12 @@ describe('POST /products', function () {
         'negative price' => [['price' => '-1'], 'price'],
         'price with three decimals' => [['price' => '9.999'], 'price'],
         'price too large' => [['price' => '100000000'], 'price'],
+        'missing weight' => [['weight' => ''], 'weight'],
+        'non-numeric weight' => [['weight' => 'heavy'], 'weight'],
+        'decimal weight' => [['weight' => '1.5'], 'weight'],
+        'zero weight' => [['weight' => 0], 'weight'],
+        'negative weight' => [['weight' => -1], 'weight'],
+        'weight too large' => [['weight' => 4294967296], 'weight'],
         'unknown manufacturer' => [['manufacturer_id' => 999], 'manufacturer_id'],
         'unknown material' => [['material_id' => 999], 'material_id'],
         'no manufacturer' => [['manufacturer_id' => null], ['manufacturer_id', 'manufacturer_name']],

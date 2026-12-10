@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Manufacturer;
 use App\Models\Material;
 use App\Models\Product;
+use App\Models\Stock;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -54,8 +55,25 @@ class ProductFactory extends Factory
             'name' => fake()->randomElement(self::STYLES).' '.fake()->randomElement(self::GARMENTS),
             'colour' => fake()->randomElement(self::COLOURS),
             'size' => fake()->randomElement(['XS', 'S', 'M', 'L', 'XL', 'XXL']),
+            'weight' => fake()->numberBetween(100, 1500),
             'price' => fake()->randomFloat(2, 8, 120),
         ];
+    }
+
+    /**
+     * Put this many of the product on a shelf, so it shows in the product list and can be ordered.
+     */
+    public function inStock(int $quantity = 10): static
+    {
+        return $this->has(Stock::factory()->state(['quantity' => $quantity]), 'stock');
+    }
+
+    /**
+     * Give the product a stock row with none left, as the seeder does on purpose for some.
+     */
+    public function outOfStock(): static
+    {
+        return $this->inStock(0);
     }
 
     /**

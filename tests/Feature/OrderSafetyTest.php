@@ -10,11 +10,14 @@ use App\Models\Product;
 // charging a different price from the one shown, half-saved orders and duplicate orders.
 
 beforeEach(function () {
+    // Only logged-in accounts can check out; see GuestCheckoutTest for guests.
+    asCustomer();
+
     $manufacturer = Manufacturer::factory()->create();
     $material = Material::factory()->create();
 
-    $this->tenner = Product::factory()->for($manufacturer)->for($material)->create(['price' => 10.00]);
-    $this->fiver = Product::factory()->for($manufacturer)->for($material)->create(['price' => 5.00]);
+    $this->tenner = Product::factory()->for($manufacturer)->for($material)->inStock(50)->create(['price' => 10.00]);
+    $this->fiver = Product::factory()->for($manufacturer)->for($material)->inStock(50)->create(['price' => 5.00]);
 
     $this->address = [
         'customer_name' => 'Alex Example',
@@ -33,8 +36,6 @@ test('prices, totals and status sent from the browser are ignored', function () 
         ...$this->address,
         'subtotal' => '0.01',
         'total' => '0.01',
-        'discount' => '20.00',
-        'shipping' => '-5.00',
         'status' => 'paid',
         'reference' => 'ORD-CHOSEN',
         'items' => [['product_id' => $this->tenner->id, 'unit_price' => '0.01', 'quantity' => 2]],
@@ -44,9 +45,7 @@ test('prices, totals and status sent from the browser are ignored', function () 
 
     expect($order->subtotal)->toBe('20.00')
         ->and($order->total)->toBe('20.00')
-        ->and($order->discount)->toBe('0.00')
-        ->and($order->shipping)->toBe('0.00')
-        ->and($order->status)->toBe('placed')
+        ->and($order->status)->toBe('paid')
         ->and($order->reference)->not->toBe('ORD-CHOSEN')
         ->and($order->items()->sole()->unit_price)->toBe('10.00');
 });

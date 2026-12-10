@@ -1,4 +1,5 @@
 import type { Directive } from 'vue';
+import type { Auth } from './auth';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -16,6 +17,9 @@ declare module 'vite/client' {
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
+            auth: Auth;
+            isStaff: boolean; // picker or admin, on an allowed IP
+            isAdmin: boolean; // admin, on an allowed IP
             [key: string]: unknown;
         };
     }
