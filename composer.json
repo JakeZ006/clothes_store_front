@@ -1,11 +1,12 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/blank-vue-starter-kit",
+    "name": "jakez006/clothes-store",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "A clothes store with a product catalogue, cart, checkout and admin analytics.",
     "keywords": [
-        "laravel",
-        "framework"
+        "clothes",
+        "store",
+        "laravel"
     ],
     "license": "MIT",
     "require": {

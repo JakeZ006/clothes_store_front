@@ -58,6 +58,7 @@ class SearchLog extends Model
      */
     public static function normalise(string $term): string
     {
-        return mb_strtolower((string) preg_replace('/\s+/u', ' ', trim($term)));
+        // Collapse before trimming, so Unicode spaces (e.g. non-breaking) at the ends are removed too.
+        return mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $term)));
     }
 }

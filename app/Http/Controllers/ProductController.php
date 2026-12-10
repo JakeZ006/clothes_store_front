@@ -23,7 +23,7 @@ class ProductController extends Controller
             ->when($request->filled('search'), fn ($query) => $query->search($request->string('search')->toString()))
             ->when($request->filled('manufacturer'), fn ($query) => $query->where('manufacturer_id', $request->integer('manufacturer')))
             ->when($request->filled('material'), fn ($query) => $query->where('material_id', $request->integer('material')))
-            ->when($request->filled('colour'), fn ($query) => $query->where('colour', $request->string('colour')))
+            ->when($request->filled('colour'), fn ($query) => $query->where('colour', $request->string('colour')->toString()))
             ->when($request->filled('max_price'), fn ($query) => $query->where('price', '<=', $request->float('max_price')))
             ->orderBy('name')
             ->get();

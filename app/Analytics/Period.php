@@ -49,7 +49,8 @@ final class Period
             '7d' => new self($key, $now->subDays(6)->startOfDay(), $now, 'day'),
             '30d' => new self($key, $now->subDays(29)->startOfDay(), $now, 'day'),
             '90d' => new self($key, $now->subDays(89)->startOfDay(), $now, 'week'),
-            '12m' => new self($key, $now->subMonths(11)->startOfMonth(), $now, 'month'),
+            // Start of month first: subMonths() from the 29th–31st can overflow into the next month.
+            '12m' => new self($key, $now->startOfMonth()->subMonths(11), $now, 'month'),
             default => new self($key, null, $now, 'month'),
         };
     }

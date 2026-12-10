@@ -1,8 +1,8 @@
 <script setup>
-import { Link, usePage } from "@inertiajs/vue3";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import { analytics, checkout } from "@/routes";
-import productRoutes from "@/routes/products";
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { analytics, checkout } from '@/routes';
+import productRoutes from '@/routes/products';
 
 // Shared by HandleInertiaRequests on every page: { items, count, total }
 const page = usePage();
@@ -24,13 +24,13 @@ const closeAdminOnOutsideClick = (event) => {
 };
 // Light/dark theme. The initial class is set by app.blade.php before paint; this keeps it in sync.
 // Read straight away rather than on mount, so the icon doesn't play its swap animation on page load.
-const isDark = ref(document.documentElement.classList.contains("dark"));
+const isDark = ref(document.documentElement.classList.contains('dark'));
 
 const applyTheme = (dark) => {
     isDark.value = dark;
-    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.classList.toggle('dark', dark);
     try {
-        localStorage.setItem("theme", dark ? "dark" : "light");
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
     } catch {
         // Storage unavailable (e.g. private mode): the choice lasts for this page only.
     }
@@ -49,7 +49,7 @@ const THEME_REVEAL_MS = 500;
 const toggleTheme = async (event) => {
     const dark = !isDark.value;
     const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
+        '(prefers-reduced-motion: reduce)',
     ).matches;
 
     if (!document.startViewTransition || reduceMotion) {
@@ -69,7 +69,7 @@ const toggleTheme = async (event) => {
     // Marks this transition as the theme switch, so app.css only replaces the default
     // cross-fade here and not on any other view transition.
     const root = document.documentElement;
-    root.dataset.themeTransition = "";
+    root.dataset.themeTransition = '';
 
     const transition = document.startViewTransition(async () => {
         applyTheme(dark);
@@ -93,17 +93,17 @@ const toggleTheme = async (event) => {
         },
         {
             duration: THEME_REVEAL_MS,
-            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-            pseudoElement: "::view-transition-new(root)",
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            pseudoElement: '::view-transition-new(root)',
         },
     );
 };
 
 onMounted(() => {
-    document.addEventListener("click", closeAdminOnOutsideClick);
+    document.addEventListener('click', closeAdminOnOutsideClick);
 });
 onBeforeUnmount(() =>
-    document.removeEventListener("click", closeAdminOnOutsideClick),
+    document.removeEventListener('click', closeAdminOnOutsideClick),
 );
 </script>
 
@@ -146,40 +146,40 @@ onBeforeUnmount(() =>
                 >
                     <!-- The icons swap with a spin; both sit in the same grid cell while they overlap. -->
                     <Transition name="theme-icon">
-                    <!-- Sun, shown in dark mode -->
-                    <svg
-                        v-if="isDark"
-                        class="home-icon theme-icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                    >
-                        <circle class="sun-core" cx="12" cy="12" r="4" />
-                        <path
-                            class="sun-rays"
-                            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-                        />
-                    </svg>
-                    <!-- Moon, shown in light mode -->
-                    <svg
-                        v-else
-                        class="home-icon theme-icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
-                        <path
-                            class="moon"
-                            d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"
-                        />
-                    </svg>
+                        <!-- Sun, shown in dark mode -->
+                        <svg
+                            v-if="isDark"
+                            class="home-icon theme-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            aria-hidden="true"
+                        >
+                            <circle class="sun-core" cx="12" cy="12" r="4" />
+                            <path
+                                class="sun-rays"
+                                d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                            />
+                        </svg>
+                        <!-- Moon, shown in light mode -->
+                        <svg
+                            v-else
+                            class="home-icon theme-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path
+                                class="moon"
+                                d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"
+                            />
+                        </svg>
                     </Transition>
                 </button>
             </div>

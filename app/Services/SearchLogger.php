@@ -37,7 +37,8 @@ class SearchLogger
             return null;
         }
 
-        $normalised = SearchLog::normalise($term);
+        // Lower-casing can lengthen some letters (İ becomes i + a combining dot), so cut this to fit too.
+        $normalised = mb_substr(SearchLog::normalise($term), 0, 255);
         $previous = $request->session()->get(self::SESSION_KEY);
 
         if (is_array($previous)

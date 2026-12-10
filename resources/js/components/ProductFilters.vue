@@ -74,7 +74,7 @@ function pickColour() {
     applyFilters();
 }
 
-// Clear every filter and the search, as the old "Show all" link to /products did.
+// Clear every filter and the search.
 function showAll() {
     selectedManufacturer.value = '';
     selectedMaterial.value = '';
@@ -92,6 +92,7 @@ function showAll() {
                 v-model="selectedManufacturer"
                 class="field filter-select"
                 name="manufacturer"
+                aria-label="Manufacturer"
                 @change="applyFilters()"
             >
                 <option value="">All manufacturers</option>
@@ -163,6 +164,7 @@ function showAll() {
                 v-model="selectedMaterial"
                 class="field filter-select"
                 name="material"
+                aria-label="Material"
                 @change="applyFilters()"
             >
                 <option value="">All materials</option>
@@ -182,6 +184,8 @@ function showAll() {
                 class="price-slider"
                 type="range"
                 name="max_price"
+                aria-label="Maximum price"
+                :aria-valuetext="`£${priceLimit}`"
                 min="0"
                 :max="maxPrice"
                 step="1"
@@ -195,7 +199,7 @@ function showAll() {
 
         <div class="filter-actions">
             <button class="btn btn-outline" type="button" @click="showAll">
-                Reset Filters
+                Reset filters
             </button>
         </div>
     </form>

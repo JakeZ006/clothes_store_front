@@ -151,6 +151,12 @@ describe('Period', function () {
         ['all', null, 'month'],
     ]);
 
+    test('the last 12 months covers 12 calendar months, even from the end of a long month', function () {
+        $period = Period::fromKey('12m', CarbonImmutable::parse('2027-03-31 12:00:00'));
+
+        expect($period->start->toDateTimeString())->toBe('2026-04-01 00:00:00');
+    });
+
     test('the previous period is the same length, just before', function () {
         $previous = Period::fromKey('7d')->previous();
 

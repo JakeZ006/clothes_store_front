@@ -107,6 +107,7 @@ test('search terms are normalised to lower case with single spaces', function (s
     ['Navy  Hoodie', 'navy hoodie'],
     ["  T-Shirt\t", 't-shirt'],
     ['ÉCRU', 'écru'],
+    ["\u{00A0}Hoodie\u{00A0}", 'hoodie'],
 ]);
 
 test('device type comes from the user agent', function (?string $userAgent, string $device) {

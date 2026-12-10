@@ -1,9 +1,10 @@
 <script setup>
+import { computed } from 'vue';
 import { formatHeadline, formatValue } from '@/lib/format';
 
 // A row of headline figures. Each tile: { key, label, value, previous, format, upIsGood }.
 // When `previous` is set the tile shows the change, coloured by whether that change is good news.
-defineProps({
+const props = defineProps({
     tiles: {
         type: Array,
         required: true,
@@ -19,7 +20,7 @@ defineProps({
  * The change from the previous period, or null when there's nothing to compare with.
  * Percentages change by points ("+2.4 pts"); everything else by percent ("+12%").
  */
-function change(tile) {
+function changeFor(tile) {
     if (
         tile.previous === null ||
         tile.previous === undefined ||
@@ -62,11 +63,16 @@ function change(tile) {
         tone: good ? 'good' : 'bad',
     };
 }
+
+// Each tile with its change, worked out once rather than for every place the template uses it.
+const rows = computed(() =>
+    props.tiles.map((tile) => ({ tile, change: changeFor(tile) })),
+);
 </script>
 
 <template>
     <dl class="tiles">
-        <div v-for="tile in tiles" :key="tile.key" class="tile">
+        <div v-for="{ tile, change } in rows" :key="tile.key" class="tile">
             <dt class="tile-label">{{ tile.label }}</dt>
             <dd
                 class="tile-value"
@@ -74,24 +80,20 @@ function change(tile) {
             >
                 {{ formatHeadline(tile.value, tile.format) }}
             </dd>
-            <dd
-                v-if="change(tile)"
-                class="tile-change"
-                :class="change(tile).tone"
-            >
+            <dd v-if="change" class="tile-change" :class="change.tone">
                 <svg
-                    v-if="change(tile).direction !== 'none'"
+                    v-if="change.direction !== 'none'"
                     class="change-icon"
                     viewBox="0 0 12 12"
                     aria-hidden="true"
                 >
                     <path
-                        v-if="change(tile).direction === 'up'"
+                        v-if="change.direction === 'up'"
                         d="M6 2 10.5 9h-9z"
                     />
                     <path v-else d="M6 10 1.5 3h9z" />
                 </svg>
-                <span>{{ change(tile).text }}</span>
+                <span>{{ change.text }}</span>
                 <span class="change-against">
                     vs {{ comparison }} ({{
                         formatValue(tile.previous, tile.format)

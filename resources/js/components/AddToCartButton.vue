@@ -1,6 +1,6 @@
 <script setup>
 import { router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 import cartRoutes from '@/routes/cart';
 
 const props = defineProps({
@@ -13,6 +13,8 @@ const props = defineProps({
 const status = ref('idle');
 const ADDED_DURATION = 900;
 let resetTimer;
+
+onBeforeUnmount(() => clearTimeout(resetTimer));
 
 function addToCart() {
     router.post(

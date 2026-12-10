@@ -334,7 +334,7 @@ const searchLink = (item) =>
                 <div class="widget-grid">
                     <AnalyticsCard
                         title="Products per manufacturer"
-                        :description="`${total(data('productsPerManufacturer'))} products across ${data('productsPerManufacturer').length} manufacturers`"
+                        :description="`${formatValue(total(data('productsPerManufacturer')))} products across ${formatValue(data('productsPerManufacturer').length)} manufacturers`"
                         :empty="!data('productsPerManufacturer').length"
                     >
                         <template #empty>No manufacturers yet.</template>
